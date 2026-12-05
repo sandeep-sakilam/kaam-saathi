@@ -17,8 +17,6 @@ Run on `main` during the final review (K19), 2026-12-05: `make check` (ruff, myp
 | 11 | Planted prompt injection changes nothing, triggers no tool | `tests/test_hardening.py::test_planted_injection_*` | Pass |
 | 12 | Sixteenth live session from one IP refused with scripted offer | `tests/test_guards_observability.py::test_sixteenth_live_session_from_one_ip_is_refused` | Pass |
 | 13 | ADK agent answers a fault-trend question (mocked model) | `tests/test_desk_agent.py::test_agent_answers_fault_trend_question` | Pass |
-| 14 | Phone channel mock call | Not built (K15 not reached) | Out of scope for this build |
+| 14 | Phone channel mock call completes the E-42 scenario | `tests/test_phone.py::test_mock_call_completes_the_e42_scenario` | Pass |
 | 15 | `make eval` in CI writes the report; brief and journey ≤ 1024; deck ≤ 5 MB | `tests/test_evaluation.py::test_mock_evaluation_run`; `tests/test_submission.py` | Pass |
 | 16 | Suite passes on SQLite and PostgreSQL; axe WCAG 2.2 AA | CI jobs (SQLite + PostgreSQL 16 service); `tests/e2e/test_accessibility.py` | Pass |
-
-Item 14 belongs to a backlog item that was not reached before the deadline; the deck, brief and posts do not mention it.

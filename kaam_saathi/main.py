@@ -18,6 +18,7 @@ from kaam_saathi.api import cmms as cmms_api
 from kaam_saathi.api import console as console_api
 from kaam_saathi.api import knowledge as knowledge_api
 from kaam_saathi.api import live_ws
+from kaam_saathi.api import phone as phone_api
 from kaam_saathi.api import plant as plant_api
 from kaam_saathi.api import sources as sources_api
 from kaam_saathi.api import vision as vision_api
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     app.include_router(vision_api.router)
     app.include_router(capture_api.router)
     app.include_router(sources_api.router)
+    app.include_router(phone_api.router)
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
 
     @app.get("/health")
