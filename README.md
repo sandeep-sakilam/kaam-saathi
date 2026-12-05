@@ -12,6 +12,8 @@ docker compose up
 
 Then open <http://localhost:8080>. No keys are needed: without a Gemini key the app runs in scripted demo mode.
 
+The Dockerfile builds with BuildKit or the classic builder (Cloud Build's default `docker` step); CI checks both. Building behind a TLS-inspecting proxy? See [`docker/ca/README.md`](docker/ca/README.md).
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12.
