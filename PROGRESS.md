@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K17 merged (mock evaluation; live evaluation is ready for `make eval-live` with a key); next item K18 (Submission pack).
+**Current:** K18 merged; next item K09 (Multimodal). Live evaluation is ready for `make eval-live` with a key.
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -28,5 +28,5 @@
 - [ ] K15 Phone channel (feat/k15-phone-channel)
 - [ ] K16 Hardening (feat/k16-hardening)
 - [x] K17 Evaluation (feat/k17-evaluation)
-- [ ] K18 Submission pack (feat/k18-submission-pack)
+- [x] K18 Submission pack (feat/k18-submission-pack)
 - [ ] K19 Final review (feat/k19-final-review)

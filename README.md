@@ -4,6 +4,29 @@
 
 Built for the *Build with Google Gemini* hackathon (PS 01: Voice-Powered Enterprise Knowledge & Decision Agent). See [`SPEC.md`](SPEC.md) for the full specification and [`PROGRESS.md`](PROGRESS.md) for build status.
 
+## For judges: try it in two minutes
+
+1. **Open the prototype link** from the submission. There is no login.
+   - The top pill says either **Gemini Live** (with the model name) or **"Gemini key not set: scripted demo"**.
+   - The footer shows the commit SHA.
+2. **Allow the microphone.** Switch on **Hands-free** and say *"Line 3 pump E-42 de raha hai, vibration bhi"*:
+   - lock-out steps come first;
+   - each fact is cited (tap a chip to read the passage);
+   - each reply shows its latency.
+3. **Interrupt it** mid-answer: *"Ruko, seal kit store mein hai kya?"* It stops and checks the store.
+4. **Act by voice:** say *"Haan, work order banao"*, then *"Haan"*. The seal kit costs more than the approval limit, so the card waits for approval.
+5. **Approve it** in the **Supervisor console** (link in the header). The technician's card updates and the agent says so. Say *"undo"* to reverse it.
+6. **Try another language**, for example:
+   - Telugu: *"AC-2 compressor lo F-01 trip ayyindi"*;
+   - Tamil: *"CV-5 belt oru pakkama odudhu, E1 alarm varudhu"*.
+
+   There are example phrases in each language on the page.
+
+Live voice is capped on the public link: 5 concurrent sessions, 15 per device per hour, 10 minutes each. Past a cap the app switches to the scripted demo and says why.
+
+- **Measured results:** [`eval/results/REPORT.md`](eval/results/REPORT.md).
+- **Deck and submission texts:** [`docs/submission/`](docs/submission/).
+
 ## Quick start
 
 ```bash
@@ -177,3 +200,21 @@ The public link can be shared with judges without running up the Gemini bill:
   - reports WER and hit@3 per SNR and language.
 - **15 end-to-end scenarios** through the real WebSocket bridge: diagnose, cite, spares, work order, approval, rejection, correction, undo, escalation, history, and not-found. Reports completion, correct citations and latency.
 - **Time to fix:** an estimate against a documented manual baseline. [docs/MTTR_PILOT.md](docs/MTTR_PILOT.md) explains how a pilot plant measures real MTTR.
+
+## Submission pack
+
+All the submission material is in [`docs/submission/`](docs/submission/):
+
+- the prototype brief and build journey, each ≤ 1024 characters and checked by a test;
+- LinkedIn / X post drafts;
+- the demo video script;
+- the submission checklist;
+- the deck: `deck.html`, a template whose numbers come from code, demo data and `eval/results`.
+
+Build the deck PDF with:
+
+```bash
+uv run python scripts/build_deck.py --video <youtube-url> --live <cloud-run-url>
+```
+
+It prints the deck with Playwright Chromium (with real text) and fails over 5 MB or 20 pages. Slides about backlog items that are not merged are left out, because the build reads `PROGRESS.md`.

@@ -1,0 +1,328 @@
+{#- Kaam-Saathi prototype deck (Jinja2). Rendered and printed by scripts/build_deck.py.
+    Numbers come from the build context (code, demo data, eval/results), never typed here. -#}
+{%- set best = ev.best -%}
+{%- set rv = best.get("retrieval", {}) -%}
+{%- set runs = rv.get("runs", []) -%}
+{%- set lex = runs[0] if runs else {} -%}
+{%- set sc = best.get("scenarios", {}) -%}
+{%- set ttf = best.get("time_to_fix", {}) -%}
+{%- set nz = best.get("noise", {}) -%}
+{%- set mode_label = "live Gemini run" if ev.is_live else "keyless run (mock adapters, scripted agent)" -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaam-Saathi: prototype deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Inter", "DejaVu Sans", Arial, sans-serif; color: #14213d; background: #fff;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px 48px; position: relative;
+           overflow: hidden; page-break-after: always; break-after: page; background: #fbfaf7; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .slide.dark { background: #14213d; color: #f5f3ee; }
+  .kicker { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: #c2410c;
+            font-weight: 700; margin: 0 0 10px; }
+  .dark .kicker { color: #fbbf24; }
+  h1 { font-size: 60px; line-height: 1.05; margin: 0 0 18px; letter-spacing: -.02em; }
+  h2 { font-size: 38px; line-height: 1.12; margin: 0 0 22px; letter-spacing: -.01em; }
+  h3 { font-size: 20px; margin: 0 0 8px; }
+  p, li { font-size: 19px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+  .lead { font-size: 24px; line-height: 1.4; max-width: 980px; }
+  .muted { color: #5b6477; }
+  .dark .muted { color: #b9c0cf; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { background: #fff; border: 1px solid #e3ded3; border-radius: 14px; padding: 20px 22px; }
+  .card h3 { color: #14213d; }
+  .card p, .card li { font-size: 17px; }
+  .stat { font-size: 46px; font-weight: 800; color: #c2410c; line-height: 1; margin: 6px 0 6px; }
+  .stat small { font-size: 18px; font-weight: 600; color: #5b6477; }
+  .footer { position: absolute; left: 72px; right: 72px; bottom: 22px; font-size: 13px;
+            color: #8a90a0; display: flex; justify-content: space-between; }
+  .dark .footer { color: #8f98ad; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 9px;
+         border-radius: 999px; background: #fde7d6; color: #9a3412; margin-right: 6px; }
+  .tag.ok { background: #dcfce7; color: #166534; }
+  .tag.wait { background: #e0e7ff; color: #3730a3; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #e3ded3; }
+  th { color: #5b6477; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+  td.num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .flow { display: flex; gap: 10px; align-items: stretch; margin-top: 8px; }
+  .flow .step { flex: 1; background: #fff; border: 1px solid #e3ded3; border-radius: 12px;
+                padding: 14px; font-size: 15px; line-height: 1.35; }
+  .flow .step b { display: block; color: #c2410c; font-size: 13px; letter-spacing: .06em;
+                  text-transform: uppercase; margin-bottom: 6px; }
+  .quote { border-left: 4px solid #c2410c; padding: 6px 0 6px 18px; font-size: 20px;
+           font-style: italic; color: #33405a; margin: 0 0 22px; }
+  /* architecture */
+  .arch { display: grid; grid-template-columns: 230px 40px 1fr 40px 290px; align-items: center;
+          gap: 0; margin-top: 6px; }
+  .box { border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.35;
+         border: 2px solid #14213d; background: #fff; }
+  .box b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .box.g { border-color: #1a73e8; }
+  .box.c { border-color: #c2410c; }
+  .arrow { text-align: center; font-size: 26px; color: #8a90a0; }
+  .stack { display: grid; gap: 10px; }
+  .small { font-size: 15px; }
+</style>
+</head>
+<body>
+
+<section class="slide dark">
+  <p class="kicker">Build with Google Gemini · PS 01 · Voice-powered enterprise knowledge and decision agent</p>
+  <h1>Kaam-Saathi</h1>
+  <p class="lead">A voice-to-voice knowledge and action agent for maintenance technicians in Indian MSME factories.
+    Speak about a fault in Hindi, Telugu, Tamil, English or a mix of them. Get the plant's own answer, safety steps first,
+    with sources, then get the work order done by voice.</p>
+  <p class="muted" style="margin-top:40px">Demo plant: Sri Venkateswara Precision Components (fictional), {{ plant.machines }} machines,
+    {{ plant.sources }} knowledge sources in {{ plant.languages|length }} languages. Built on Gemini Live API ({{ cfg.live_model }}) and Cloud Run.</p>
+  <div class="footer"><span>Sandeep Sakilam</span><span>{{ links.repo }}</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Problem</p>
+  <h2>The fix exists. The technician can't reach it with greasy hands on a loud floor.</h2>
+  <div class="cols3">
+    <div class="card"><h3>Knowledge is scattered</h3><p>OEM manuals in English, SOPs on a shelf, past tickets in the CMMS,
+      and the real tricks in a senior's head or a WhatsApp group, in Hinglish, Tenglish or Tanglish.</p></div>
+    <div class="card"><h3>Hands busy, floor loud</h3><p>Typing into a CMMS or searching a PDF is impossible mid-job.
+      Technicians speak their own mix of languages, and the noise is constant.</p></div>
+    <div class="card"><h3>Every minute is downtime</h3><p>Time goes to finding the manual, waiting for a senior's callback,
+      walking to the store and the office PC. Safety steps get skipped under pressure.</p></div>
+  </div>
+  <p class="muted" style="margin-top:26px">Who it helps: maintenance technicians, shift supervisors and maintenance in-charges in small and mid-size plants.</p>
+  <div class="footer"><span>Kaam-Saathi</span><span>Problem</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Solution</p>
+  <h2>Ask by voice. Get a grounded answer. Act by voice, with a human in control.</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Natural voice:</b> Gemini Live native audio with barge-in. Interrupt the agent mid-sentence and it stops.</li>
+      <li><b>Your language:</b> it replies in the language you use and follows code-switching. No fixed language list in code.</li>
+      <li><b>Grounded or silent:</b> answers come from the plant's {{ plant.by_type|length }} kinds of sources, each cited.
+        If nothing relevant is found, it says so and offers to escalate.</li>
+      <li><b>Safety first:</b> the machine's lock-out/tag-out steps are spoken before any repair step.</li>
+    </ul>
+    <ul>
+      <li><b>Real actions:</b> {{ plant.tools|length }} tools. Search knowledge, machine history, check spares,
+        propose, confirm and undo actions, escalate, approval status.</li>
+      <li><b>Read back, then a spoken yes:</b> nothing is written without confirmation. Undo within {{ (plant.policy.undo_window_seconds / 60)|round|int }} minutes.</li>
+      <li><b>Supervisor in the loop:</b> parts over ₹{{ "{:,}".format(plant.policy.approval_part_value_rupees) }}, safety-critical codes
+        and line stops over {{ plant.policy.approval_line_stop_minutes }} minutes go to the live console for approval.</li>
+      <li><b>Works with no key:</b> a scripted demo runs the same tools and rules, so <code>docker compose up</code> always works.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Kaam-Saathi</span><span>Solution</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Live demo flow</p>
+  <h2>"Line 3 pump E-42 de raha hai, vibration bhi"</h2>
+  <div class="flow">
+    <div class="step"><b>1 · Speak</b>Hinglish, on a noisy floor. The technician can interrupt at any time.</div>
+    <div class="step"><b>2 · Safety</b>The P-301 lock-out/tag-out steps from the SOP come first.</div>
+    <div class="step"><b>3 · Grounded fix</b>Manual P-301 (E-42 checks), Ticket #1182 (worn impeller) and a team tip, each cited.</div>
+    <div class="step"><b>4 · Spares</b>"Seal kit check karo." The kit is in Store B and costs over the approval limit.</div>
+    <div class="step"><b>5 · Action</b>"Work order banao." The agent reads it back and waits for "haan".</div>
+    <div class="step"><b>6 · Approval</b>The supervisor approves in the console. The card updates and the agent says so.</div>
+    <div class="step"><b>7 · Undo</b>A wrong action is undone by voice or button, inside the window.</div>
+  </div>
+  <p class="muted" style="margin-top:24px">Each reply shows its latency (end of speech to first reply). Corrections like "60 nahi, 20" re-check the approval rules.</p>
+  <div class="footer"><span>Kaam-Saathi</span><span>Demo flow</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Architecture as built</p>
+  <h2>One WebSocket per session. Gemini reasons, the backend decides.</h2>
+  <div class="arch">
+    <div class="stack">
+      <div class="box"><b>Technician app</b>Phone browser: AudioWorklet mic at 16 kHz, jitter-buffered playback, action cards, latency badge</div>
+      <div class="box"><b>Supervisor console</b>Approvals, escalations, live sessions, metrics over Server-Sent Events</div>
+    </div>
+    <div class="arrow">⇄</div>
+    <div class="box c"><b>FastAPI on Cloud Run</b>
+      Live bridge (audio, transcripts, interruptions, resumption) · tool runner with a policy engine (stock, limits,
+      approvals, duplicates, read-back, undo) · knowledge engine (chunking, BM25 + plant glossary, embeddings, citations)
+      · CMMS adapter (demo DB or REST) · caps, JSON logs, /metrics</div>
+    <div class="arrow">⇄</div>
+    <div class="stack">
+      <div class="box g"><b>Gemini Live API</b>{{ cfg.live_model }}: native audio in and out, function calling, transcription</div>
+      <div class="box g"><b>Gemini models</b>{{ cfg.text_model }} (query rewrite, passage translation) · {{ cfg.embedding_model }} (embeddings)</div>
+      <div class="box"><b>Data</b>SQLite or Cloud SQL (PostgreSQL) · Secret Manager for the key</div>
+    </div>
+  </div>
+  <p class="muted small" style="margin-top:18px">The Gemini key never reaches the browser. Tool calls run server-side, and every write is checked by the backend.
+    The public link is capped at {{ cfg.caps.concurrent }} concurrent live sessions, {{ cfg.caps.per_ip_hour }} per device per hour,
+    {{ cfg.caps.session_min }} minutes per session and {{ cfg.caps.daily_min|int }} live minutes a day. Past a cap it switches to the scripted demo.</p>
+  <div class="footer"><span>Kaam-Saathi</span><span>Architecture</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Gemini usage</p>
+  <h2>Gemini does the listening, reasoning and speaking.</h2>
+  <div class="cols">
+    <div class="card"><h3>Live API, native audio</h3><ul>
+      <li>{{ cfg.live_model }}: speech in, speech out, with input and output transcription</li>
+      <li>Automatic voice activity detection: barge-in interrupts playback</li>
+      <li>Session resumption and context compression for long jobs</li></ul></div>
+    <div class="card"><h3>Function calling</h3><ul>
+      <li>{{ plant.tools|length }} tools: {{ plant.tools|join(", ") }}</li>
+      <li>Blocking tool calls: the model waits for the backend's verdict</li></ul></div>
+    <div class="card"><h3>Cross-language search</h3><ul>
+      <li>The model passes an English rewrite with each search</li>
+      <li>{{ cfg.embedding_model }} embeddings fused with BM25 (hybrid retrieval)</li></ul></div>
+    <div class="card"><h3>{% if "K14" in done %}Gemini Enterprise agent{% else %}Grounding and instructions{% endif %}</h3><ul>
+      {% if "K14" in done %}
+      <li>The same knowledge engine and CMMS tools, packaged as an ADK agent</li>
+      <li>{% if ge_confirmed %}Registered in Gemini Enterprise for engineers and managers{% else %}Built with ADK, deployed on Vertex AI Agent Engine, ready to register in Gemini Enterprise{% endif %}</li>
+      {% else %}
+      <li>Versioned system instruction: safety first, cite every fact, reply in the technician's language</li>
+      <li>Passages are treated as data, never as instructions</li>
+      {% endif %}</ul></div>
+  </div>
+  {% if "K09" in done %}<p class="muted small" style="margin-top:14px">Vision: a photo of an error display or nameplate gives the machine and code, which are confirmed before searching.</p>{% endif %}
+  <div class="footer"><span>Kaam-Saathi</span><span>Gemini usage</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Multi-source, cross-language knowledge</p>
+  <h2>English manuals, Telugu and Hindi wikis, Hinglish chats: one answer.</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Source type</th><th>Count</th></tr>
+        {% for t, n in plant.by_type|dictsort %}<tr><td>{{ t|capitalize }}</td><td class="num">{{ n }}</td></tr>{% endfor %}
+        <tr><td><b>Indexed passages</b></td><td class="num">{{ plant.chunks }}</td></tr>
+      </table>
+      <p class="muted small" style="margin-top:10px">{{ plant.non_english_sources }} of {{ plant.sources }} sources are not in English (languages: {{ plant.languages|join(", ") }}).</p>
+    </div>
+    <ul>
+      <li><b>Every passage is cited</b> by a label the technician can open, such as "Manual P-301 §4.1", "Ticket #1182" or "Chat 30 Oct, senior technician".</li>
+      <li><b>Synthesis across types:</b> the best manual, ticket, wiki and chat passages together. Tickets the team cross-references in chats rank higher.</li>
+      <li><b>Plant glossary</b> bridges technician words in Devanagari, Telugu, Tamil and Roman script to English terms. Gemini's rewrite and embeddings do the rest.</li>
+      <li><b>Error codes and machine ids</b> are normalised ("E42" = "E-42") and weight the ranking.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Kaam-Saathi</span><span>Knowledge</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Safety and human-in-the-loop</p>
+  <h2>The model proposes. The backend and people decide.</h2>
+  <div class="cols3">
+    <div class="card"><h3>Before any repair step</h3><p>The machine's lock-out/tag-out passage is spoken first and pinned to the top of every answer.</p></div>
+    <div class="card"><h3>Two-step writes</h3><p>Propose → read back → spoken yes → execute. A confirmation without a proposal, twice, or after {{ (plant.policy.confirm_window_seconds / 60)|round|int }} minutes is refused.
+      Duplicate work orders are refused.</p></div>
+    <div class="card"><h3>Approvals</h3><p>Parts over ₹{{ "{:,}".format(plant.policy.approval_part_value_rupees) }}, safety-critical fault codes and line stops over {{ plant.policy.approval_line_stop_minutes }} minutes wait for a supervisor.
+      A rejection needs a reason, and it is spoken to the technician.</p></div>
+    <div class="card"><h3>Undo</h3><p>Any executed action can be undone for {{ (plant.policy.undo_window_seconds / 60)|round|int }} minutes, by voice or the card's button. Reserved parts go back to stock.</p></div>
+    <div class="card"><h3>Grounded or silent</h3><p>If no source covers the question, the agent says so and offers to escalate to a senior engineer. It never invents a procedure.</p></div>
+    <div class="card"><h3>Audit trail</h3><p>Every session, turn, tool call, action and decision is stored with times. The console shows it live.</p></div>
+  </div>
+  <div class="footer"><span>Kaam-Saathi</span><span>Safety</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Reviewers' feedback, and how we tested it</p>
+  <p class="quote">"Validate cross-language retrieval accuracy under 85 dB floor noise, test Telugu/Tamil/Hindi code-switching, and benchmark real MTTR savings."</p>
+  <div class="cols3">
+    <div class="card"><h3>Code-switching</h3><p>{{ rv.get("set", {}).get("queries", "–") }} queries written the way technicians speak.
+      There are {{ rv.get("set", {}).get("by_group", {}).get("hi", "–") }} each in Hindi, Telugu and Tamil, in native and Roman script.
+      {{ rv.get("set", {}).get("cross_only", "–") }} have their answer only in another language, and {{ rv.get("set", {}).get("negatives", "–") }} have no answer at all.
+      All are marked for native-speaker review.</p></div>
+    <div class="card"><h3>Floor noise</h3><p>A synthetic factory track (hum, hiss, impacts, rumble) mixed at {{ nz.get("snrs_db", [])|join(", ") }} dB SNR.
+      We use SNR because an "85 dB" reading depends on where the microphone is; 0–5 dB SNR is a phone near the mouth on a loud floor.
+      {% if nz.get("status") == "run" %}Run through Gemini Live transcription and retrieval.{% else %}The speech run needs the live evaluation (<code>make eval-live</code>).{% endif %}</p></div>
+    <div class="card"><h3>MTTR</h3><p>{{ sc.get("scenarios", "–") }} end-to-end scenarios time the path from the first question to a cited fix and a confirmed work order,
+      against a documented manual baseline. That gives an estimate. A pilot protocol (baseline month vs Kaam-Saathi month) measures real MTTR.</p></div>
+  </div>
+  <div class="footer"><span>Kaam-Saathi</span><span>Feedback → tests</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Measured results · {{ mode_label }}</p>
+  <h2>What the evaluation measured</h2>
+  <div class="cols3">
+    <div class="card"><h3>Cross-language retrieval</h3>
+      <div class="stat">{{ lex.get("overall", {}).get("hit3")|pct }} <small>hit@3</small></div>
+      <p>hit@1 {{ lex.get("overall", {}).get("hit1")|pct }} · MRR {{ "%.2f"|format(lex.get("overall", {}).get("mrr", 0)) }}<br>
+      Hindi {{ lex.get("by_group", {}).get("hi", {}).get("hit3")|pct }} · Telugu {{ lex.get("by_group", {}).get("te", {}).get("hit3")|pct }} · Tamil {{ lex.get("by_group", {}).get("ta", {}).get("hit3")|pct }}<br>
+      Answer only in another language: {{ lex.get("cross_only", {}).get("hit3")|pct }}</p></div>
+    <div class="card"><h3>Task completion</h3>
+      <div class="stat">{{ sc.get("completed", "–") }}/{{ sc.get("scenarios", "–") }} <small>scenarios</small></div>
+      <p>Correct citations {{ sc.get("correct_citation_rate")|pct }}<br>Grounded or silent: {{ rv.get("grounded", {}).get("negatives_silent", "–") }}/{{ rv.get("grounded", {}).get("negatives", "–") }} unanswerable questions declined</p></div>
+    <div class="card"><h3>Latency</h3>
+      <div class="stat">{{ sc.get("latency_median_ms", "–") }} <small>ms median</small></div>
+      <p>p90 {{ sc.get("latency_p90_ms", "–") }} ms over {{ sc.get("turns", "–") }} turns, from end of speech to first reply.
+      {% if not ev.is_live %}This is the system without the model (retrieval, tools, database). The live run adds Gemini time.{% endif %}</p></div>
+  </div>
+  {% if not ev.is_live %}<p class="muted small" style="margin-top:18px"><span class="tag wait">Mock only</span>These numbers come from the keyless path: BM25 with the plant glossary and the scripted agent.
+    The live evaluation with Gemini (<code>make eval-live</code>) has not been run yet.</p>{% endif %}
+  <div class="footer"><span>Kaam-Saathi</span><span>Results · eval/results/REPORT.md</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Business impact and unit economics</p>
+  <h2>Minutes back on every breakdown</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th></th><th>To a cited fix</th><th>To a work order</th></tr>
+        <tr><td>Kaam-Saathi (estimate)</td><td class="num">{{ ttf.get("kaam_saathi", {}).get("to_cited_fix_min", "–") }} min</td><td class="num">{{ ttf.get("kaam_saathi", {}).get("to_work_order_min", "–") }} min</td></tr>
+        <tr><td>Manual baseline (assumed)</td><td class="num">{{ ttf.get("baseline", {}).get("to_fix_min", "–") }} min</td><td class="num">{{ ttf.get("baseline", {}).get("to_work_order_min", "–") }} min</td></tr>
+      </table>
+      <p class="muted small" style="margin-top:10px">The baseline assumes finding the manual, searching it, calling a senior, checking tickets, walking to the store and using the office PC. Every step's minutes are listed in the report.
+        These are information-finding times, not repair times.</p>
+    </div>
+    <ul>
+      <li><b>Cost per resolved query</b> = (Live audio minutes × per-minute price + tool and embedding calls) ÷ resolved sessions. Usage comes from the session records and <code>/metrics</code>.
+        {% if not ev.is_live %}It will be filled in from the first live usage.{% endif %}</li>
+      <li><b>ROI method:</b> downtime minutes saved per breakdown × line cost per minute × breakdowns per month, against the Gemini and Cloud Run cost. It is confirmed by the MTTR pilot protocol.</li>
+      <li><b>Runs where MSMEs are:</b> a phone browser, no app install, any language, and the plant's existing CMMS through a REST adapter.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Kaam-Saathi</span><span>Impact</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Roadmap</p>
+  <h2>From prototype to a pilot plant</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Pilot:</b> one plant and 6–10 machines. A baseline month vs a Kaam-Saathi month to measure real MTTR.</li>
+      <li><b>Native-speaker review</b> of the code-switching set, and recordings from the floor to replace synthetic speech.</li>
+      <li><b>Real CMMS:</b> connect the REST adapter to the plant's maintenance system.</li>
+    </ul>
+    <ul>
+      <li><b>Authentication and roles:</b> the role model is already in the code; add plant sign-in.</li>
+      <li><b>Scale-out:</b> move the usage caps to a shared store to run more than one instance.</li>
+      <li><b>More plants:</b> per-plant knowledge, glossary and approval policy.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Kaam-Saathi</span><span>Roadmap</span></div>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Try it</p>
+  <h2>Links</h2>
+  <ul>
+    <li><b>Prototype:</b> {% if links.live %}{{ links.live }}{% else %}(Cloud Run link added at submission){% endif %}. No login. Live voice with Gemini, or the scripted demo.</li>
+    <li><b>Demo video:</b> {% if links.video %}{{ links.video }}{% else %}(YouTube link added at submission){% endif %}</li>
+    <li><b>Code:</b> {{ links.repo }}. <code>docker compose up</code> starts it with no keys.</li>
+  </ul>
+  <p class="muted" style="margin-top:34px">Limits, stated plainly: the plant, documents and CMMS are demo data, with the CMMS interface ready for a real system.
+    Noise tests use SNR with synthetic factory noise, not a calibrated 85 dB room. Time-to-fix figures are estimates until a pilot measures real MTTR.</p>
+  <div class="footer"><span>Kaam-Saathi</span><span>{{ links.repo }}</span></div>
+</section>
+
+</body>
+</html>
