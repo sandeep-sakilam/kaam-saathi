@@ -66,6 +66,7 @@ def test_mock_call_completes_the_e42_scenario(db: Database) -> None:
     """Acceptance 14: greeting, diagnosis with safety and sources, spares, a work order read
     back and confirmed on the keypad, the supervisor's approval announced on the call."""
     services = build_services(make_settings(), db)
+    services.knowledge.ensure_indexed()  # the app does this at startup (PostgreSQL test DBs)
 
     async def scenario() -> tuple[dict[str, Any], MockCall]:
         call = MockCall()
