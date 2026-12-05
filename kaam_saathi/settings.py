@@ -57,6 +57,12 @@ class Settings(BaseSettings):
 
     # Retrieval: lexical | hybrid | vertex. Empty = hybrid when a key is set, else lexical.
     retriever: str = ""
+    # Vertex AI Search (K13): used when RETRIEVER=vertex and a data store is set. Credentials
+    # come from Application Default Credentials (the Cloud Run service account).
+    vertex_search_project: str = ""
+    vertex_search_location: str = "global"
+    vertex_search_data_store: str = ""
+    vertex_search_engine: str = ""
     # Minimum cosine similarity for a dense-only match to count as "relevant".
     dense_threshold: float = 0.6
 
@@ -67,9 +73,15 @@ class Settings(BaseSettings):
 
     @property
     def retriever_name(self) -> str:
+        if self.retriever == "vertex" and not self.vertex_configured:
+            return "hybrid" if self.gemini_key_set else "lexical"  # not configured: fall back
         if self.retriever:
             return self.retriever
         return "hybrid" if self.gemini_key_set else "lexical"
+
+    @property
+    def vertex_configured(self) -> bool:
+        return bool(self.vertex_search_project and self.vertex_search_data_store)
 
     @property
     def mode(self) -> str:

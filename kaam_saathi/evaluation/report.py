@@ -126,8 +126,10 @@ def render(mock: dict[str, Any] | None, live: dict[str, Any] | None) -> str:
         _retrieval(lines, live, "live: Gemini rewrite and embeddings")
     if mock:
         _retrieval(lines, mock, "mock: keyless")
-    lines += ["Vertex AI Search is not configured in this prototype, so it is reported as not "
-              "run.", ""]  # fmt: skip
+    runs = [r for res in (live, mock) if res for r in res.get("retrieval", {}).get("runs", [])]
+    if not any(r["name"] == "vertex" and r.get("status") == "run" for r in runs):
+        lines += ["Vertex AI Search runs when a data store is configured "
+                  "(`docs/VERTEX_SEARCH.md`); until then it is reported as not run.", ""]  # fmt: skip
 
     lines += ["## 3. Factory noise", ""]
     nz = (live or {}).get("noise") or (mock or {}).get("noise")

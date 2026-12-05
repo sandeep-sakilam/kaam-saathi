@@ -99,6 +99,34 @@ def _copy(template: Database) -> Database:
 
 
 # ------------------------------------------------------------------ retrieval
+def run_vertex(
+    settings: Settings,
+    rewrites: dict[str, str],
+    positives: list[rv.Query],
+    log: Callable[[str], None],
+) -> rv.RetrieverRun:
+    """Vertex AI Search over the exported passages (K13), when a data store is configured.
+    Its calls are Discovery Engine searches, not Gemini requests."""
+    label = "Vertex AI Search"
+    if not settings.vertex_configured:
+        return rv.RetrieverRun(
+            "vertex", label, "not run: no Vertex AI Search data store configured"
+        )
+    from kaam_saathi.services import vertex_retriever
+
+    ks = _knowledge(_fresh_db(), None, "vertex", settings.dense_threshold)
+    ks.vertex = retriever = vertex_retriever(settings, ks)
+    try:
+        rows = rv.evaluate(ks, positives, "vertex", rewrites or None)
+    except Exception as exc:
+        return rv.RetrieverRun("vertex", label, f"not run: {exc}"[:200])
+    if retriever.errors:
+        log(f"Vertex AI Search failed {retriever.errors} times: {retriever.last_error}")
+        return rv.RetrieverRun("vertex", label, f"not run: {retriever.last_error}"[:200])
+    store = settings.vertex_search_data_store
+    return rv.summarise("vertex", f"{label} (data store {store})", rows)
+
+
 def run_retrieval(
     settings: Settings, live: bool, budget: Budget, log: Callable[[str], None]
 ) -> dict[str, Any]:
@@ -161,11 +189,7 @@ def run_retrieval(
         runs.append(rv.summarise("hybrid", f"BM25 + {label_dense}, RRF", rows))
     if hybrid_status != "run":
         runs.append(rv.RetrieverRun("hybrid", "hybrid", hybrid_status))
-    runs.append(
-        rv.RetrieverRun(
-            "vertex", "Vertex AI Search", "not run: no Vertex AI Search data store configured"
-        )
-    )
+    runs.append(run_vertex(settings, rewrites, positives, log))
 
     silent = [lexical_ks.search(q.text).found is False for q in negatives]
     found_pos = [lexical_ks.search(q.text).found for q in positives]

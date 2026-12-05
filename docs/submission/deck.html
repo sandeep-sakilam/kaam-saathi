@@ -204,7 +204,7 @@
         <tr><td><b>Indexed passages</b></td><td class="num">{{ plant.chunks }}</td></tr>
       </table>
       <p class="muted small" style="margin-top:10px">{{ plant.non_english_sources }} of {{ plant.sources }} sources are not in English (languages: {{ plant.languages|join(", ") }}).</p>
-      {% if "K10" in done %}<p class="small" style="margin-top:10px"><b>Spoken fixes captured:</b> a senior explains a fix by voice; Gemini writes it up in English and their language; once a supervisor approves, it is cited at once and shared as a fix card.</p>{% endif %}
+      {% if "K10" in done %}<p class="small" style="margin-top:10px"><b>Spoken fixes captured:</b> a senior explains a fix by voice; Gemini writes it up in English and their language; once approved, it is cited at once and shared as a fix card.</p>{% endif %}
       {% if "K11" in done %}<p class="small" style="margin-top:6px"><b>Knowledge admin:</b> upload Markdown, PDF and WhatsApp exports; preview, delete, re-index, source health.</p>{% endif %}
     </div>
     <ul>
@@ -212,6 +212,7 @@
       <li><b>Synthesis across types:</b> the best manual, ticket, wiki and chat passages together. Tickets the team cross-references in chats rank higher.</li>
       <li><b>Plant glossary</b> bridges technician words in Devanagari, Telugu, Tamil and Roman script to English terms. Gemini's rewrite and embeddings do the rest.</li>
       <li><b>Error codes and machine ids</b> are normalised ("E42" = "E-42") and weight the ranking.</li>
+      {% if "K13" in done %}<li><b>Vertex AI Search ready:</b> passages export to a data store; one setting switches retrieval to it, with the same citations.</li>{% endif %}
     </ul>
   </div>
   <div class="footer"><span>Kaam-Saathi</span><span>Knowledge</span></div>

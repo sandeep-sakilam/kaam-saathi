@@ -372,8 +372,9 @@ class KnowledgeService:
             return False
         best_bm25 = max(h.signals.get("bm25", 0.0) for h in hits)
         best_dense = max(h.signals.get("dense", 0.0) for h in hits)
-        if self.retriever_name == "vertex" and any("vertex" in h.signals for h in hits):
-            return True
+        if any("vertex" in h.signals for h in hits):
+            # Vertex always returns something: the same coverage rule decides relevance.
+            return self._coverage_ok(hits, q)
         if best_dense >= self.dense_threshold:
             return True
         return best_bm25 >= 3.0 and self._coverage_ok(hits, q)

@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K11 merged; next item K13 (Vertex AI Search adapter), then K15. Agent Engine deployment and Gemini Enterprise registration are scripted for the owner to run (`docs/GEMINI_ENTERPRISE.md`). Live evaluation is ready for `make eval-live` with a key.
+**Current:** K13 merged; next item K15 (Phone channel). Vertex AI Search, Agent Engine deployment and Gemini Enterprise registration are scripted for the owner to run (`docs/VERTEX_SEARCH.md`, `docs/GEMINI_ENTERPRISE.md`). Live evaluation is ready for `make eval-live` with a key.
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -23,7 +23,7 @@
 - [x] K10 Knowledge capture (feat/k10-knowledge-capture)
 - [x] K11 Knowledge admin (feat/k11-knowledge-admin)
 - [x] K12 Production data and deployment (feat/k12-deploy)
-- [ ] K13 Vertex AI Search adapter (feat/k13-vertex-search)
+- [x] K13 Vertex AI Search adapter (feat/k13-vertex-search)
 - [x] K14 Gemini Enterprise agent (feat/k14-gemini-enterprise)
 - [ ] K15 Phone channel (feat/k15-phone-channel)
 - [x] K16 Hardening (feat/k16-hardening)
