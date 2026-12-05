@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from kaam_saathi import __version__
+from kaam_saathi.api import cmms as cmms_api
 from kaam_saathi.api import knowledge as knowledge_api
 from kaam_saathi.api import plant as plant_api
 from kaam_saathi.buildinfo import git_sha, short_sha
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     app.state.services = services
     app.include_router(plant_api.router)
     app.include_router(knowledge_api.router)
+    app.include_router(cmms_api.router)
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
 
     @app.get("/health")
