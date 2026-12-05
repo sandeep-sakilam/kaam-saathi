@@ -135,3 +135,19 @@ The public link can be shared with judges without running up the Gemini bill:
   - `/api/status`: real or mock adapters, the model and the caps, with no secrets.
   - `/health`: the commit SHA.
 - **Build identity:** every page footer shows the commit SHA from the `GIT_SHA` build argument, then Cloud Run's revision, then `git`, else "unknown".
+
+## Production data and deployment
+
+- **Database:** SQLite by default. PostgreSQL or Cloud SQL through `DATABASE_URL`. Tables are created and the demo is seeded on startup.
+- **Tests on PostgreSQL:** CI runs the whole suite on SQLite and on PostgreSQL 16. Locally: `make test-pg` (or `TEST_DATABASE_URL=postgresql+psycopg://... make test`).
+- **Deployment:** [docs/DEPLOY.md](docs/DEPLOY.md) has every command for Cloud Run:
+  - APIs, budget alert, and the Gemini key in Secret Manager;
+  - the first deploy, with a public link, 1 instance kept warm, a 1-hour timeout for WebSockets and session affinity;
+  - continuous deployment from GitHub with `cloudbuild.yaml`, which passes the commit SHA;
+  - optional Cloud SQL.
+- **`scripts/smoke_deploy.sh <url>`** (`make smoke-deploy URL=...`) checks:
+  - health, and that the SHA matches `main` on GitHub;
+  - status, with no secrets;
+  - every page, with no login wall;
+  - the WebSocket handshake, and one scripted voice turn over the socket.
+- **`scripts/smoke_live.py [url]`** (`make smoke-live URL=...`): one real Gemini Live session, through the deployed app or one started locally with your key. It checks for a tool call and an interruption, and prints per-turn latency.
