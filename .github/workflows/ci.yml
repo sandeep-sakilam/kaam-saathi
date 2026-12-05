@@ -46,7 +46,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: No BuildKit-only syntax in the Dockerfile
         run: |
-          if grep -nE -- '--mount|^# *syntax=|<<[A-Z]' Dockerfile; then
+          # BuildKit-only: RUN --mount, a "# syntax=" parser directive, heredocs (comments ignored)
+          if grep -nE -- '^# *syntax=' Dockerfile || grep -vE '^[[:space:]]*#' Dockerfile | grep -nE -- '--mount|<<-?[A-Z]'; then
             echo "Dockerfile uses BuildKit-only syntax; Cloud Build's default builder will fail" >&2
             exit 1
           fi
