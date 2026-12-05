@@ -1,12 +1,12 @@
 # Progress
 
-**Current:** K02 merged; next item K03 (knowledge engine).
+**Current:** K03 merged; next item K04 (CMMS tools and business rules).
 
 ## Backlog
 
 - [x] K01 Foundation (feat/k01-foundation)
 - [x] K02 Demo plant and multi-source knowledge (feat/k02-demo-plant)
-- [ ] K03 Knowledge engine (feat/k03-knowledge-engine)
+- [x] K03 Knowledge engine (feat/k03-knowledge-engine)
 - [ ] K04 CMMS tools and business rules (feat/k04-cmms-tools)
 - [ ] K05 Gemini Live bridge (feat/k05-live-bridge)
 - [ ] K06 Technician app (feat/k06-technician-app)

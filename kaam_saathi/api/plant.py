@@ -9,10 +9,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from kaam_saathi import models as m
-from kaam_saathi.api.deps import get_db, get_session
-from kaam_saathi.db import Database
+from kaam_saathi.api.deps import get_services, get_session
 from kaam_saathi.demo import plant
 from kaam_saathi.demo.seed import reset_demo
+from kaam_saathi.services import Services, start_indexing
 
 router = APIRouter(prefix="/api", tags=["plant"])
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -64,6 +64,7 @@ def spares(s: SessionDep) -> list[dict[str, Any]]:
 
 
 @router.post("/demo/reset")
-def demo_reset(db: Annotated[Database, Depends(get_db)]) -> dict[str, str]:
-    reset_demo(db)
+def demo_reset(services: Annotated[Services, Depends(get_services)]) -> dict[str, str]:
+    reset_demo(services.db)
+    start_indexing(services)
     return {"status": "reset"}

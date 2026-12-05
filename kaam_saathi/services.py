@@ -1,0 +1,89 @@
+"""Adapter wiring: picks real or mock adapters from settings and holds them for the app."""
+
+from __future__ import annotations
+
+import logging
+import threading
+from dataclasses import dataclass, field
+from typing import Any
+
+from kaam_saathi.db import Database
+from kaam_saathi.gemini.text import GeminiText, MockText, TextModel
+from kaam_saathi.knowledge.embeddings import Embedder, GeminiEmbedder, MockEmbedder
+from kaam_saathi.knowledge.service import KnowledgeService
+from kaam_saathi.settings import Settings
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Services:
+    settings: Settings
+    db: Database
+    text: TextModel
+    embedder: Embedder | None
+    knowledge: KnowledgeService
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def adapters(self) -> dict[str, dict[str, str]]:
+        """Which adapters are real or mock (no secrets), for /api/status."""
+        s = self.settings
+        return {
+            "gemini": {
+                "status": "configured" if s.gemini_key_set else "key not set",
+                "mode": s.mode,
+            },
+            "text_model": {
+                "adapter": "mock" if self.text.is_mock else "gemini",
+                "model": self.text.name,
+            },
+            "embeddings": {
+                "adapter": (
+                    "none"
+                    if self.embedder is None
+                    else ("mock" if isinstance(self.embedder, MockEmbedder) else "gemini")
+                ),
+                "model": self.embedder.name if self.embedder else "",
+            },
+            "retriever": {"adapter": self.knowledge.retriever_name},
+            "database": {"adapter": self.db.dialect},
+        }
+
+
+def build_services(settings: Settings, db: Database) -> Services:
+    text: TextModel
+    embedder: Embedder | None
+    if settings.gemini_key_set:
+        text = GeminiText(settings.gemini_api_key, settings.gemini_text_model)
+        embedder = GeminiEmbedder(
+            settings.gemini_api_key, settings.gemini_embedding_model, settings.embedding_dim
+        )
+        dense_threshold = settings.dense_threshold
+    else:
+        text = MockText()
+        embedder = MockEmbedder() if settings.retriever == "hybrid" else None
+        dense_threshold = 1.1  # mock vectors are not semantic: never "relevant" on their own
+    knowledge = KnowledgeService(
+        db, embedder=embedder, retriever=settings.retriever_name, dense_threshold=dense_threshold
+    )
+    return Services(settings=settings, db=db, text=text, embedder=embedder, knowledge=knowledge)
+
+
+def start_indexing(services: Services, background: bool = True) -> None:
+    """Chunk unindexed sources now; compute embeddings (network) in the background."""
+    services.knowledge.ensure_indexed()
+    if services.embedder is None:
+        return
+
+    def embed() -> None:
+        try:
+            n = services.knowledge.embed_missing()
+            if n:
+                log.info("embedded %d chunks with %s", n, services.embedder.name)  # type: ignore[union-attr]
+        except Exception as exc:
+            log.warning("embedding failed, lexical retrieval only for now: %s", exc)
+
+    if background:
+        threading.Thread(target=embed, name="embed-chunks", daemon=True).start()
+    else:
+        embed()

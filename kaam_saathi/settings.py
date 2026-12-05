@@ -25,11 +25,25 @@ class Settings(BaseSettings):
 
     # Gemini
     gemini_api_key: str = Field(default="", repr=False)
+    gemini_text_model: str = "gemini-4-hydrogen"
+    gemini_embedding_model: str = "gemini-embedding-2"
+    embedding_dim: int = 768
+
+    # Retrieval: lexical | hybrid | vertex. Empty = hybrid when a key is set, else lexical.
+    retriever: str = ""
+    # Minimum cosine similarity for a dense-only match to count as "relevant".
+    dense_threshold: float = 0.6
 
     @property
     def gemini_key_set(self) -> bool:
         key = self.gemini_api_key.strip()
         return bool(key) and not key.lower().startswith(("placeholder", "your-", "changeme"))
+
+    @property
+    def retriever_name(self) -> str:
+        if self.retriever:
+            return self.retriever
+        return "hybrid" if self.gemini_key_set else "lexical"
 
     @property
     def mode(self) -> str:

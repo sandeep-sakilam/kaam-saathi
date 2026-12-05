@@ -25,12 +25,41 @@ def make_settings(**overrides: object) -> Settings:
     return Settings(**base)  # type: ignore[arg-type]
 
 
+_TEMPLATE: Database | None = None
+
+
+def _template() -> Database:
+    """A seeded and indexed in-memory SQLite database, copied into each test (fast)."""
+    global _TEMPLATE
+    if _TEMPLATE is None:
+        from kaam_saathi.knowledge.embeddings import MockEmbedder
+        from kaam_saathi.knowledge.service import KnowledgeService
+
+        _TEMPLATE = Database("sqlite://")
+        _TEMPLATE.create_all()
+        seed_if_empty(_TEMPLATE)
+        ks = KnowledgeService(_TEMPLATE, MockEmbedder())
+        ks.ensure_indexed()
+        ks.embed_missing()
+    return _TEMPLATE
+
+
 @pytest.fixture
 def db() -> Iterator[Database]:
-    database = Database(TEST_DATABASE_URL)
-    database.drop_all()
-    database.create_all()
-    seed_if_empty(database)
+    if TEST_DATABASE_URL.startswith("sqlite"):
+        database = Database("sqlite://")
+        src = _template().engine.raw_connection()
+        dst = database.engine.raw_connection()
+        try:
+            src.driver_connection.backup(dst.driver_connection)  # type: ignore[union-attr]
+        finally:
+            src.close()
+            dst.close()
+    else:
+        database = Database(TEST_DATABASE_URL)
+        database.drop_all()
+        database.create_all()
+        seed_if_empty(database)
     yield database
     database.engine.dispose()
 
