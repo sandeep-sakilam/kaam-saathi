@@ -447,23 +447,25 @@ class ScriptedBrain:
             out.append(self.t("safety", s=_steps(p["text"])) + f" ({p['cite']})")
         # Spoken reply stays short: safety, code meaning, past case and ONE team tip (the
         # better-ranked of chat and wiki). Every source is still shown as a citation chip.
-        team = next(
-            (
-                p
-                for p in passages
-                if p["type"] in ("chat", "wiki")
-                and not p["safety"]
-                and not (code_list and _other_code_only(p["text"], st.code))
-            ),
-            None,
-        )
+        # A reviewed captured fix (K10) for this machine is the team knowledge to speak first.
+        team_types = ("captured", "chat", "wiki")
+        candidates = [
+            p
+            for p in passages
+            if p["type"] in team_types
+            and not p["safety"]
+            and not (code_list and _other_code_only(p["text"], st.code))
+            and not (p["type"] == "captured" and st.machine_id and p["machine_id"] != st.machine_id)
+        ]
+        team = min(candidates, key=lambda p: p["type"] != "captured", default=None)
         for kind, key in (
             ("manual", "meaning"),
             ("ticket", "history"),
+            ("captured", "wiki"),
             ("chat", "tip"),
             ("wiki", "wiki"),
         ):
-            if kind in ("chat", "wiki"):
+            if kind in team_types:
                 p = team if team is not None and team["type"] == kind else None
             else:
                 p = next((p for p in passages if p["type"] == kind and not p["safety"]), None)

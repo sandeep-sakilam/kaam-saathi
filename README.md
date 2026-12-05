@@ -156,6 +156,7 @@ APIs:
 `/console` (no login; demo data) updates live over Server-Sent Events:
 
 - **Approval queue:** each request shows the action, why it needs approval (part over ₹5,000, safety-critical code, line stop over 30 minutes) and its session. **Approve**, or **Reject with a reason**, which is required. The decision is executed by the backend, pushed to the technician's card, and spoken by the agent, note included.
+- **Captured fixes to review** (see Knowledge capture) with links to the published fix cards.
 - **Escalations** with Acknowledge (the technician is told), **live sessions**, an **activity feed** (sessions, each turn with its latency and language, actions, approvals), **open work orders** and **recent faults**.
 - **Metrics** for the last 24 hours, 7 days or 90 days:
   - median and p90 latency (end of speech to first reply), plus tool time;
@@ -166,6 +167,23 @@ APIs:
   - languages seen;
   - top faults.
 
+## Knowledge capture
+
+`/capture` (linked from the console) lets a senior technician explain a fix in their own language: browser dictation in scripted mode, or a recording that Gemini transcribes when a key is set. Typing or correcting the transcript works everywhere.
+
+- **Write-up:** a Gemini text call (JSON schema) turns the explanation into a wiki entry: machine, fault code, symptoms, cause, steps, parts and safety notes, in English and in the speaker's language. It uses only what was said. Without a key, the committed sample (IM-4 M-220 in Hinglish) is written up in both languages; any other text becomes a draft that is not translated, for the reviewer to complete.
+- **Review:** the console's "Captured fixes to review" panel shows both versions and warnings (no machine, no safety step, not translated). The reviewer can edit the machine, English title and steps, then **Approve and publish**, or **Reject with a reason**.
+- **Searchable at once:** approval stores the entry as a knowledge source of type `captured` (`CAP-<id>`), chunks it and reloads the index; embeddings follow in the background. Answers cite it as "Captured fix by senior technician, 05 Dec 2026", and the agent speaks it after the safety steps. When an entry has no safety step, the standard lock-out line is added.
+- **Fix card:** `/captures/{id}/card` is a one-page card (print or save as PDF, share on WhatsApp) with both languages. `/api/captures/{id}/card.pdf` is a server-made A4 PDF. Built-in PDF fonts cover Latin script only, so the PDF includes the speaker's version when it is in Roman script; Devanagari, Telugu and Tamil versions are on the HTML card.
+- With a key, write-ups and transcriptions are capped at 20 per client per hour. Transcripts go through the same instruction-like text filter as documents.
+
+API:
+
+- `POST /api/captures` (`transcript`, `language`, `machine_id`, `speaker_role`);
+- `POST /api/captures/transcribe?language=` (body: audio; needs a key);
+- `GET /api/captures?status=`, `GET /api/captures/{id}`;
+- `POST /api/captures/{id}/decision` (`approve`, `reviewed_by`, `note`, optional edited `entry`);
+- `GET /api/captures/{id}/card.pdf`.
 
 ## Public-link safety and observability
 

@@ -41,6 +41,13 @@
       <div id="approvals" class="stack" data-testid="approval-queue"><p class="empty-note">No approvals waiting.</p></div>
     </section>
 
+    <section class="panel panel-captures" aria-labelledby="h-captures">
+      <h2 id="h-captures">Captured fixes to review <span class="count" id="c-captures">0</span></h2>
+      <p class="panel-note">Fixes explained by senior technicians (<a href="{{ capture_url }}">capture a fix</a>). Check the safety steps and the machine; approved entries are searchable at once and cited as "Captured fix".</p>
+      <div id="captures" class="stack" data-testid="captures"><p class="empty-note">No captured fixes waiting.</p></div>
+      <ul id="captures-done" class="lang-list" data-testid="captures-approved"></ul>
+    </section>
+
     <section class="panel" aria-labelledby="h-escalations">
       <h2 id="h-escalations">Escalations <span class="count" id="c-escalations">0</span></h2>
       <div id="escalations" class="stack" data-testid="escalations"><p class="empty-note">No open escalations.</p></div>

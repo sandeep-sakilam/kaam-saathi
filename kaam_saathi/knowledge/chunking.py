@@ -290,6 +290,8 @@ def chunk_source(meta: SourceMeta, text: str, raw: bytes | None, mime: str) -> l
         return chunk_chat(meta, text)
     if meta.type == "ticket":
         return chunk_ticket(meta, text)
+    if meta.type == "captured":  # one reviewed entry, cited as a whole
+        return chunk_text(meta, text)
     if mime == "text/markdown" or re.search(r"^#{1,3} ", text, re.M):
         return chunk_markdown(meta, text)
     return chunk_text(meta, text)

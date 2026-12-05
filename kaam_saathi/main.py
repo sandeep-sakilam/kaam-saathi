@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from kaam_saathi import __version__
+from kaam_saathi.api import capture as capture_api
 from kaam_saathi.api import cmms as cmms_api
 from kaam_saathi.api import console as console_api
 from kaam_saathi.api import knowledge as knowledge_api
@@ -41,6 +42,7 @@ def page_context(request: Request, settings: Settings, **extra: Any) -> dict[str
         "version": __version__,
         "live_model": settings.gemini_live_model if settings.gemini_key_set else "scripted-demo",
         "console_url": "/console",
+        "capture_url": "/capture",
         **extra,
     }
 
@@ -73,6 +75,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     app.include_router(live_ws.router)
     app.include_router(console_api.router)
     app.include_router(vision_api.router)
+    app.include_router(capture_api.router)
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
 
     @app.get("/health")
@@ -107,6 +110,20 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     def console(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
             request, "console.html", page_context(request, settings, policy=vars(POLICY))
+        )
+
+    @app.get("/capture", response_class=HTMLResponse)
+    def capture_page(request: Request) -> HTMLResponse:
+        machines = [{"id": x.id, "name": x.name} for x in services.cmms.list_machines()]
+        return templates.TemplateResponse(
+            request, "capture.html", page_context(request, settings, machines=machines)
+        )
+
+    @app.get("/captures/{capture_id}/card", response_class=HTMLResponse)
+    def capture_card(request: Request, capture_id: int) -> HTMLResponse:
+        fix = capture_api.card_context(services, capture_id)
+        return templates.TemplateResponse(
+            request, "card.html", page_context(request, settings, fix=fix)
         )
 
     return app

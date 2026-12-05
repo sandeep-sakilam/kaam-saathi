@@ -210,6 +210,7 @@
       <li><b>Synthesis across types:</b> the best manual, ticket, wiki and chat passages together. Tickets the team cross-references in chats rank higher.</li>
       <li><b>Plant glossary</b> bridges technician words in Devanagari, Telugu, Tamil and Roman script to English terms. Gemini's rewrite and embeddings do the rest.</li>
       <li><b>Error codes and machine ids</b> are normalised ("E42" = "E-42") and weight the ranking.</li>
+      {% if "K10" in done %}<li><b>Spoken knowledge captured:</b> a senior technician explains a fix by voice; Gemini writes it up in English and their language; after a supervisor approves it, it is searchable at once and shared as a one-page fix card.</li>{% endif %}
     </ul>
   </div>
   <div class="footer"><span>Kaam-Saathi</span><span>Knowledge</span></div>

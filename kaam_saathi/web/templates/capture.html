@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Kaam-Saathi · Capture a fix{% endblock %}
+{% block body_class %}page-capture{% endblock %}
+{% block content %}
+<div class="capture" id="capture-app" data-server-mode="{{ mode }}">
+  <section class="panel">
+    <h1 class="page-title">Capture a fix</h1>
+    <p class="panel-note">Senior technicians: explain a fix in your own language, the way you would tell a new colleague. Say the machine, the error code, what you saw, the cause, the safety steps and what you did. Kaam-Saathi writes it up as a wiki entry in English and in your language. A supervisor reviews it; after approval every technician's agent can find and cite it.</p>
+    <div class="capture-fields">
+      <label class="field"><span>Machine</span>
+        <select id="cap-machine" data-testid="capture-machine">
+          <option value="">Detect from what I say</option>
+          {% for x in machines %}<option value="{{ x.id }}">{{ x.id }} · {{ x.name }}</option>{% endfor %}
+        </select></label>
+      <label class="field"><span>Language</span>
+        <select id="cap-lang" data-testid="capture-lang">
+          <option value="hi-en" data-speech="hi-IN">Hinglish</option>
+          <option value="hi" data-speech="hi-IN">Hindi</option>
+          <option value="te-en" data-speech="te-IN">Tenglish</option>
+          <option value="te" data-speech="te-IN">Telugu</option>
+          <option value="ta-en" data-speech="ta-IN">Tanglish</option>
+          <option value="ta" data-speech="ta-IN">Tamil</option>
+          <option value="en" data-speech="en-IN">English</option>
+        </select></label>
+      <label class="field"><span>Your role</span>
+        <input id="cap-role" type="text" maxlength="60" value="senior technician" data-testid="capture-role" autocomplete="organization-title"></label>
+    </div>
+    <label class="field field-wide" for="cap-text"><span>What you said (you can correct it before sending)</span></label>
+    <textarea id="cap-text" rows="7" maxlength="6000" data-testid="capture-text" placeholder="IM-4 pe M-220 aa raha tha…"></textarea>
+    <div class="capture-actions">
+      <button type="button" class="btn btn-primary" id="cap-mic" data-testid="capture-mic" aria-pressed="false">🎙 Start speaking</button>
+      <button type="button" class="btn" id="cap-sample" data-testid="capture-sample">Use the sample (IM-4 M-220, Hinglish)</button>
+      <button type="button" class="btn btn-primary" id="cap-send" data-testid="capture-send">Write it up</button>
+    </div>
+    <p class="hint" id="cap-status" role="status" aria-live="polite" data-testid="capture-status">{% if mode != "live" %}Scripted demo: speech uses your browser's dictation, and only the sample is written up in both languages (other text is kept as a draft for the reviewer).{% endif %}</p>
+  </section>
+  <section class="panel" id="cap-result" hidden aria-labelledby="h-draft">
+    <h2 id="h-draft">Draft wiki entry <span class="pill pill-demo" id="cap-state" data-testid="capture-state">waiting for review</span></h2>
+    <div id="cap-entry" data-testid="capture-entry"></div>
+    <p class="panel-note">The supervisor reviews it in the <a href="/console">console</a>. After approval it is searchable at once, and you can share the one-page fix card.</p>
+  </section>
+</div>
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/capture.js?v={{ short_sha }}"></script>{% endblock %}
