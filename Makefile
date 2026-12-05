@@ -2,7 +2,7 @@
 UV ?= uv
 RUN := $(UV) run
 
-.PHONY: install dev check lint format format-check typecheck test e2e docker-up
+.PHONY: install dev check lint format format-check typecheck test test-pg e2e docker-up smoke-deploy smoke-live
 
 install:
 	$(UV) sync --all-extras
@@ -28,6 +28,18 @@ typecheck:
 
 test:
 	$(RUN) pytest -q
+
+## The same suite on PostgreSQL (needs a server; see README "Production data and deployment").
+TEST_PG_URL ?= postgresql+psycopg://kaam:kaam@localhost:5432/kaam_test
+test-pg:
+	TEST_DATABASE_URL=$(TEST_PG_URL) $(RUN) pytest -q
+
+## Deployed-service checks: make smoke-deploy URL=https://... ; make smoke-live URL=https://...
+smoke-deploy:
+	scripts/smoke_deploy.sh $(URL)
+
+smoke-live:
+	$(RUN) python scripts/smoke_live.py $(URL)
 
 ## Browser end-to-end tests (Playwright + Chromium, axe accessibility checks).
 e2e:

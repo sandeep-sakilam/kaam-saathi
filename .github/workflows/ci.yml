@@ -20,6 +20,29 @@ jobs:
       - run: uv sync --all-extras
       - run: make check
 
+  postgres:
+    name: Tests on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kaam
+          POSTGRES_PASSWORD: kaam
+          POSTGRES_DB: kaam_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kaam" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://kaam:kaam@localhost:5432/kaam_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-extras
+      - run: make test
+
   e2e:
     name: Browser end-to-end (Playwright, scripted mode)
     runs-on: ubuntu-latest

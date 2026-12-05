@@ -1,0 +1,46 @@
+# Cloud Build config for Cloud Run continuous deployment (docs/DEPLOY.md, step 5).
+# Same as the console's "Dockerfile" build, plus the commit SHA as a build argument so
+# /health, /api/status and every page footer show which commit is live.
+# Classic docker builder: the Dockerfile uses no BuildKit-only syntax (CI checks this).
+#
+# Set _SERVICE_NAME and _DEPLOY_REGION on the trigger if yours differ from the defaults.
+substitutions:
+  _SERVICE_NAME: kaam-saathi
+  _DEPLOY_REGION: asia-south1
+  _AR_REPOSITORY: cloud-run-source-deploy
+
+options:
+  substitutionOption: ALLOW_LOOSE
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - GIT_SHA=$COMMIT_SHA
+      - -t
+      - ${_DEPLOY_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_SERVICE_NAME}:$COMMIT_SHA
+      - .
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, "${_DEPLOY_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_SERVICE_NAME}:$COMMIT_SHA"]
+
+  # Only the image (and a label) changes; secrets, Cloud SQL, scaling and timeout set in
+  # docs/DEPLOY.md stay as they are.
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE_NAME}
+      - --image=${_DEPLOY_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_SERVICE_NAME}:$COMMIT_SHA
+      - --region=${_DEPLOY_REGION}
+      - --update-labels=commit-sha=$COMMIT_SHA,managed-by=gcp-cloud-build-deploy-cloud-run
+      - --quiet
+
+images:
+  - ${_DEPLOY_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/${_SERVICE_NAME}:$COMMIT_SHA
