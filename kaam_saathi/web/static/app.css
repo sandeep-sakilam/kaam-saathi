@@ -355,3 +355,19 @@ main { max-width: 980px; margin: 0 auto; padding: 12px; }
   body { background: #fff; }
   .fix-card { box-shadow: none; margin: 0; max-width: none; }
 }
+
+/* Knowledge admin (K11) */
+.admin { max-width: 1180px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+.tiles-small { margin-top: 10px; }
+.tile-value-small { font-size: 1.05rem; }
+.upload-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.upload-form .field-wide { flex-basis: 100%; }
+.upload-form input[type="text"], .upload-form select, .upload-form input[type="file"] { min-height: 44px; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.upload-form .hint { flex-basis: 100%; margin: 0; }
+.chunk-list { margin: 0; padding-left: 22px; max-height: 60vh; overflow-y: auto; display: grid; gap: 8px; }
+.chunk-list li p { margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; background: #f7f9fb; border-left: 4px solid var(--brand); padding: 6px 10px; border-radius: 6px; font-size: .9rem; }
+.chunk-list .flag { color: var(--bad); font-weight: 700; }
+.src-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.src-actions .btn { min-height: 36px; padding: 4px 10px; }
+.tag { display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; background: var(--info-bg); color: var(--brand); margin-left: 4px; }
+.tag-warn { background: var(--warn-bg); color: var(--warn); }

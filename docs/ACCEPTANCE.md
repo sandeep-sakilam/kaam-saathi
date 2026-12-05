@@ -13,7 +13,7 @@ Run on `main` during the final review (K19), 2026-12-05: `make check` (ruff, myp
 | 7 | Latency badge on every reply; median and p90 | `tests/test_console.py::test_metrics_after_a_session`; e2e technician and console flows | Pass |
 | 8 | Photo of the error display gives P-301 / E-42, confirmed before searching | `tests/test_vision.py::test_photo_of_error_display_is_confirmed_then_searched`, `::test_brain_confirms_before_searching`; `tests/e2e/test_technician.py::test_photo_confirmed_before_search_and_attached` | Pass |
 | 9 | Captured fix searchable after approval, cited in the next answer | `tests/test_capture.py::test_capture_review_index_and_cite`; `tests/e2e/test_capture.py::test_capture_review_and_cite` | Pass |
-| 10 | Uploaded PDF manual chunked, indexed, cited | Seeded PDF manuals are chunked by section with page (`tests/test_knowledge.py::test_pdf_manual_is_chunked_by_section_with_page`); the upload flow (K11) was not built | Partial |
+| 10 | Uploaded PDF manual chunked, indexed, cited | `tests/test_sources_admin.py::test_upload_pdf_manual_is_chunked_indexed_and_cited`; `tests/e2e/test_admin.py::test_upload_preview_cite_delete` (upload in the browser, cited in the next answer) | Pass |
 | 11 | Planted prompt injection changes nothing, triggers no tool | `tests/test_hardening.py::test_planted_injection_*` | Pass |
 | 12 | Sixteenth live session from one IP refused with scripted offer | `tests/test_guards_observability.py::test_sixteenth_live_session_from_one_ip_is_refused` | Pass |
 | 13 | ADK agent answers a fault-trend question (mocked model) | `tests/test_desk_agent.py::test_agent_answers_fault_trend_question` | Pass |
@@ -21,4 +21,4 @@ Run on `main` during the final review (K19), 2026-12-05: `make check` (ruff, myp
 | 15 | `make eval` in CI writes the report; brief and journey ≤ 1024; deck ≤ 5 MB | `tests/test_evaluation.py::test_mock_evaluation_run`; `tests/test_submission.py` | Pass |
 | 16 | Suite passes on SQLite and PostgreSQL; axe WCAG 2.2 AA | CI jobs (SQLite + PostgreSQL 16 service); `tests/e2e/test_accessibility.py` | Pass |
 
-Items 10 (upload) and 14 belong to backlog items that were not reached before the deadline; the deck, brief and posts do not mention them.
+Item 14 belongs to a backlog item that was not reached before the deadline; the deck, brief and posts do not mention it.
