@@ -121,6 +121,7 @@
       <li><b>Works with no key:</b> a scripted demo runs the same tools and rules, so <code>docker compose up</code> always works.</li>
     </ul>
   </div>
+  {% if "K15" in done %}<p class="muted small" style="margin-top:14px"><b>Phone channel, ready, not enabled:</b> a call from a basic phone (Twilio Media Streams) uses the same live bridge, tools and approvals. Keypad 1 is yes, 2 is no. Tested with a mock call.</p>{% endif %}
   <div class="footer"><span>Kaam-Saathi</span><span>Solution</span></div>
 </section>
 
@@ -163,7 +164,6 @@
   <p class="muted small" style="margin-top:18px">The Gemini key never reaches the browser. Tool calls run server-side, and every write is checked by the backend.
     The public link is capped at {{ cfg.caps.concurrent }} concurrent live sessions, {{ cfg.caps.per_ip_hour }} per device per hour,
     {{ cfg.caps.session_min }} minutes per session and {{ cfg.caps.daily_min|int }} live minutes a day. Past a cap it switches to the scripted demo.</p>
-  {% if "K15" in done %}<p class="muted small" style="margin-top:8px">Phone channel, ready, not enabled: a basic-phone call's audio (Twilio Media Streams) joins the same live bridge, tools and approvals; keypad 1 is yes, 2 is no. Tested with a mock call.</p>{% endif %}
   <div class="footer"><span>Kaam-Saathi</span><span>Architecture</span></div>
 </section>
 

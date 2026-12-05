@@ -80,7 +80,8 @@ def test_deck_pdf_builds_within_limits(tmp_path: Path) -> None:
         f"print(build_deck.build_pdf(Path({str(html)!r}), Path({str(pdf)!r})))"
     )
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True,
-                         check=True, timeout=180)  # fmt: skip
+                         timeout=180)  # fmt: skip
+    assert out.returncode == 0, out.stderr[-2000:]  # e.g. which slide overflows
     slides = int(out.stdout.strip().splitlines()[-1])
     assert pdf.stat().st_size <= 5 * 1024 * 1024
     assert deck.pdf_pages(pdf) == slides <= 20  # type: ignore[attr-defined]
