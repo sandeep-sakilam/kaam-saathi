@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a3d">
+  <title>{% block title %}Kaam-Saathi{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css?v={{ short_sha }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">KS</span><span>Kaam-Saathi</span></div>
+    <div class="banner" role="status" data-mode="{{ mode }}">
+      {% if mode == "live" %}<span class="pill pill-live">Live</span>{% else %}<span class="pill pill-scripted">Gemini key not set: scripted demo</span>{% endif %}
+      <span class="pill pill-demo">Demo data</span>
+    </div>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="footer">Kaam-Saathi v{{ version }} · build <code data-testid="build-sha" title="{{ sha }}">{{ short_sha }}</code> · Demo data: Sri Venkateswara Precision Components (fictional)</footer>
+</body>
+</html>

@@ -11,3 +11,21 @@ docker compose up
 ```
 
 Then open <http://localhost:8080>. No keys are needed: without a Gemini key the app runs in scripted demo mode.
+
+## Development
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.12.
+
+```bash
+uv sync --all-extras   # install
+make dev               # run on http://localhost:8080 with auto-reload
+make check             # quality gate: ruff lint, ruff format check, mypy, pytest
+make e2e               # browser tests (Playwright + Chromium)
+```
+
+Configuration is by environment variables; see [`.env.example`](.env.example). Every key is optional.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/` | Technician app |
+| `/health` | Liveness, version, commit SHA, mode |

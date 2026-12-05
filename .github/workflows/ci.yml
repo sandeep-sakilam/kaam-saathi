@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, types, tests (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-extras
+      - run: make check
+
+  docker:
+    name: Keyless Docker start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t kaam-saathi:ci .
+      - name: Start with no keys and check scripted demo mode
+        run: |
+          docker run -d --name ks -p 8080:8080 kaam-saathi:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health && break; sleep 2; done
+          curl -fsS http://localhost:8080/health | grep -q '"sha":"${{ github.sha }}"'
+          curl -fsS http://localhost:8080/ | grep -q "Gemini key not set: scripted demo"
+      - name: Container logs
+        if: always()
+        run: docker logs ks | tail -50
