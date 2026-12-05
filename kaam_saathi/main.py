@@ -18,6 +18,7 @@ from kaam_saathi.api import console as console_api
 from kaam_saathi.api import knowledge as knowledge_api
 from kaam_saathi.api import live_ws
 from kaam_saathi.api import plant as plant_api
+from kaam_saathi.api import vision as vision_api
 from kaam_saathi.buildinfo import git_sha, short_sha
 from kaam_saathi.db import Database
 from kaam_saathi.demo.plant import POLICY
@@ -71,6 +72,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     app.include_router(cmms_api.router)
     app.include_router(live_ws.router)
     app.include_router(console_api.router)
+    app.include_router(vision_api.router)
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
 
     @app.get("/health")

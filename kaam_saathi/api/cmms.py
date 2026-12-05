@@ -50,7 +50,20 @@ def work_orders(
         if machine_id:
             q = q.where(m.WorkOrder.machine_id == machine_id)
         q = q.order_by(m.WorkOrder.created_at.desc()).limit(min(limit, 200))
-        return [wo_view(w) for w in s.scalars(q)]
+        rows = [wo_view(w) for w in s.scalars(q)]
+        photos: dict[int, list[dict[str, Any]]] = {}
+        if rows:
+            ph = m.WorkOrderPhoto
+            pq = (
+                select(ph.id, ph.work_order_id, ph.caption)
+                .where(ph.work_order_id.in_([r["id"] for r in rows]))
+                .order_by(ph.id)
+            )
+            for pid, wid, caption in s.execute(pq):
+                photos.setdefault(wid, []).append({"url": f"/api/photos/{pid}", "caption": caption})
+        for r in rows:
+            r["photos"] = photos.get(r["id"], [])
+        return rows
 
 
 @router.get("/faults")

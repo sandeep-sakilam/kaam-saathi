@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K18 merged; next item K09 (Multimodal). Live evaluation is ready for `make eval-live` with a key.
+**Current:** K09 merged; next item K14 (ADK agent on Vertex AI Agent Engine). Live evaluation is ready for `make eval-live` with a key.
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -19,7 +19,7 @@
 - [x] K06 Technician app (feat/k06-technician-app)
 - [x] K07 Supervisor console (feat/k07-supervisor-console)
 - [x] K08 Public-link safety, build identity and observability (feat/k08-guards-observability)
-- [ ] K09 Multimodal (feat/k09-multimodal)
+- [x] K09 Multimodal (feat/k09-multimodal)
 - [ ] K10 Knowledge capture (feat/k10-knowledge-capture)
 - [ ] K11 Knowledge admin (feat/k11-knowledge-admin)
 - [x] K12 Production data and deployment (feat/k12-deploy)

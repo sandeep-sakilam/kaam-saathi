@@ -119,11 +119,37 @@ WebSocket protocol. The client sends binary frames of mic audio, plus JSON messa
 - **Live transcript** with the detected language (Hindi, Hinglish, Telugu, Tenglish, Tamil, Tanglish, English).
 - **Citation chips** open the source passage in its original language, with on-demand translation. Safety sources are marked.
 - **Action cards** show each action through its states: proposed → waiting for supervisor / done → approved / rejected / undone, plus replaced, expired and withdrawn. They have Yes/No buttons and an Undo countdown (2 minutes).
+- **Photo** (camera or upload) of an error display, nameplate or part: see [Photos](#photos-multimodal).
 - **Latency badge** on every reply, with a running median.
 - **Other controls:** machine selector, speech-language selector, voice replies on/off, and Reset demo.
 - **Scripted demo mode** (no key, or chosen with the "Scripted demo" switch when a key is set): example phrases in Hindi, Telugu, Tamil and English, quick replies, typed input, browser speech recognition and speech synthesis. It uses the same tools and cards.
 
-Browser tests: `make e2e` (Playwright + Chromium) covers the E-42 scenario with approval, rejection and undo, the correction, an interruption, Reset demo and the phone layout.
+Browser tests: `make e2e` (Playwright + Chromium) covers the E-42 scenario with approval, rejection and undo, the correction, an interruption, Reset demo, the phone layout, and a photo read, confirmed, searched and attached to a work order.
+
+### Photos (multimodal)
+
+The **Photo** button opens the phone camera (or a file picker). The page shrinks the photo to at most 1280 px and sends it over the same WebSocket session.
+
+1. The server checks that it really is an image (by its magic bytes) and reads it:
+   - **With a key:** a Gemini vision call (`GEMINI_TEXT_MODEL`), with the plant's machines and error codes in the prompt. It reads the machine id, model, OEM, serial, the displayed error codes and the visible text.
+   - **Keyless:** a mock reader that recognises the three sample photos (`static/demo/`, drawn by `scripts/make_demo_photos.py`). For any other photo it says that a Gemini key is needed.
+2. Codes are normalised to the plant's spelling (`E42` → `E-42`). The machine is matched by id, by model, or by a code only one machine has. A code that is not in that machine's manual is flagged.
+3. A **Photo read** card shows the result.
+4. The agent then **confirms before searching**: "I see error E-42 on P-301, right?" A yes runs the search. A no, or a correction, does not search on what was read.
+5. In a Gemini Live session, the frame itself also goes into the session, with a notice carrying the reading and the rule to confirm first.
+
+Text in a photo is data, never an instruction (it is in both the vision prompt and the notice).
+
+**Privacy:** photos that are only read are processed in memory and never stored; only a short summary ("error E-42 on P-301") is logged. A photo is stored only when the technician taps **Attach photo to WO-…** on a work-order card.
+- Stored photos are re-encoded as JPEG (at most 1600 px), with EXIF and GPS metadata removed.
+- A work order holds at most 5 photos.
+- The supervisor console shows a 📷 link on the work order.
+
+APIs:
+- `POST /api/vision/read` (body: the image; 30 reads per client per hour when Gemini is used; in a live session, at most 20 photos);
+- `POST /api/work-orders/{id}/photos?caption=`;
+- `GET /api/work-orders/{id}/photos`;
+- `GET /api/photos/{id}`.
 
 ## Supervisor console
 

@@ -40,6 +40,7 @@ from kaam_saathi.live.events import (
     Usage,
 )
 from kaam_saathi.observability import METRICS, event
+from kaam_saathi.vision import Reading, reading_notice, sniff_mime
 
 log = logging.getLogger(__name__)
 
@@ -86,6 +87,11 @@ class BridgeContext:
     publish: Callable[[str, dict[str, Any]], Any] | None = None
     active: dict[str, dict[str, Any]] = field(default_factory=dict)
     extra: dict[str, Any] = field(default_factory=dict)
+    # Photo reader (K09): bytes + mime -> Reading. None means photos cannot be read.
+    read_image: Callable[[bytes, str], Awaitable[Reading]] | None = None
+
+
+MAX_PHOTOS_PER_SESSION = 20
 
 
 class LiveBridge:
@@ -108,6 +114,7 @@ class LiveBridge:
         self.channel = channel
         self.limits = limits or BridgeLimits()
         self.machine_id = machine_id
+        self.photos = 0
         self.live: LiveSession | None = None
         self.handle: str | None = None
         self.turn = TurnStats()
@@ -272,10 +279,39 @@ class LiveBridge:
         self._log_utterance("user", text, lang)
         await self.live.send_text(text)
 
-    async def on_image(self, data: bytes, mime_type: str) -> None:
-        if self.live is not None:
-            self.last_activity = time.monotonic()
-            await self.live.send_image(data, mime_type)
+    async def on_image(self, data: bytes, mime_type: str) -> Reading | None:
+        """A photo from the camera or an upload (K09): read it, show the reading, and have the
+        agent confirm it before searching. The image stays in memory and is not stored."""
+        if self.live is None or self.ended:
+            return None
+        self.last_activity = time.monotonic()
+        mime = sniff_mime(data, mime_type)
+        self.photos += 1
+        if mime is None:
+            reading = Reading(status="error", message="That file is not a photo.")
+        elif self.photos > MAX_PHOTOS_PER_SESSION:
+            mime = None  # nothing goes to the model either
+            reading = Reading(status="error", message="Photo limit for this session reached.")
+        elif self.ctx.read_image is None:
+            reading = Reading(status="unread", message="Photos cannot be read here.")
+        else:
+            reading = await self.ctx.read_image(data, mime)
+        self._new_turn()
+        self.turn.user_end = time.monotonic()
+        await self._send({"type": "vision", "reading": reading.to_json()})
+        self._record("photo", {"status": reading.status, "summary": reading.summary,
+                               "source": reading.source, "bytes": len(data)})  # fmt: skip
+        self._console({"type": "photo", "session_id": self.session_id,
+                       "summary": reading.summary, "status": reading.status})  # fmt: skip
+        send_event = getattr(self.live, "send_event_notice", None)
+        if send_event is not None:
+            await send_event({"type": "photo", "reading": reading.to_json()})
+        else:
+            if mime is not None:  # the Live model sees the frame too
+                with contextlib.suppress(Exception):
+                    await self.live.send_image(data, mime)
+            await self.live.send_notice(reading_notice(reading))
+        return reading
 
     async def on_interrupt(self) -> None:
         """Client barge-in (button or new speech in scripted mode)."""
