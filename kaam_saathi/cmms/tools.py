@@ -26,6 +26,7 @@ from kaam_saathi.cmms.policy import ACTION_KINDS, PolicyEngine, ValidationError
 from kaam_saathi.db import Database, as_utc, utcnow
 from kaam_saathi.demo.plant import POLICY, Policy
 from kaam_saathi.knowledge.service import KnowledgeService
+from kaam_saathi.observability import METRICS, event
 from kaam_saathi.timefmt import ist, rupees
 
 log = logging.getLogger(__name__)
@@ -195,6 +196,11 @@ class AgentTools:
             log.exception("tool %s failed", name)
             result = {"ok": False, "error": f"{name} failed: {type(exc).__name__}"}
         latency = (time.perf_counter() - t0) * 1000
+        ok = bool(result.get("ok", True))
+        METRICS.inc("ks_tool_calls_total", {"tool": name, "ok": str(ok).lower()})
+        METRICS.observe("ks_tool_latency_ms", latency, {"tool": name})
+        event("tool_call", session_id=session_id, tool=name, ok=ok, latency_ms=round(latency, 1),
+              error=result.get("error"), action_id=result.get("action_id"))  # fmt: skip
         self.record(
             session_id,
             "tool_call",

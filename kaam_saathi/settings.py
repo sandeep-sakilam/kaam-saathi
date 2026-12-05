@@ -18,6 +18,13 @@ class Settings(BaseSettings):
     app_env: str = Field(default="development", description="development, test or production")
     port: int = 8080
     log_level: str = "INFO"
+    # json: one JSON object per line (Cloud Logging); text: plain lines for local work.
+    log_format: str = "json"
+
+    # Public-link caps on Gemini Live sessions (scripted sessions are not capped).
+    live_max_concurrent: int = 5
+    live_sessions_per_ip_hour: int = 15
+    live_daily_minutes: float = 180.0
 
     # Live voice (Gemini Live API)
     gemini_live_model: str = "gemini-4-live"

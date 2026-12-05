@@ -6,7 +6,8 @@ frames are JSON: `start` {mode, machine_id}, `text` {text}, `audio_end`, `image`
 {machine_id} (selector), `stop`, `ping`. Server -> client: binary frames are PCM16
 reply audio at the `output_rate` announced in `ready`; JSON messages: ready, transcript,
 citations, tool_call, tool_result, action, approval_decided, interrupted, latency,
-turn_complete, mode, notice, session_end.
+turn_complete, mode, limit (a live cap was hit: scripted demo instead), notice,
+session_end.
 """
 
 from __future__ import annotations
@@ -22,7 +23,9 @@ from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from kaam_saathi.guards import CapDecision, client_key
 from kaam_saathi.live.bridge import LiveBridge
+from kaam_saathi.observability import METRICS, event
 from kaam_saathi.services import Services
 
 log = logging.getLogger(__name__)
@@ -97,28 +100,62 @@ async def live_ws(ws: WebSocket) -> None:
     want_live = start.get("mode", "live") == "live"
     adapter = services.live_adapter(want_live)
     session_id = new_session_id()
+    client = client_key(ws.client.host if ws.client else None)
+    limits = services.bridge_limits()
+    refusal: CapDecision | None = None
+    reserved = False
+    if not adapter.is_mock:
+        decision = services.guard.check_and_start(session_id, client)
+        if decision.allowed:
+            reserved = True
+            if decision.max_seconds is not None:
+                limits.max_session_s = decision.max_seconds
+        else:
+            refusal = decision
+            adapter = services.mock_live()
+            METRICS.inc("ks_cap_refusals_total", {"cap": decision.cap})
+            event("live_cap_refused", cap=decision.cap, session_id=session_id, client=client)
     bridge = LiveBridge(
         services.bridge_context(),
         adapter,
         WebSocketSink(ws),
         session_id,
         channel="web",
-        limits=services.bridge_limits(),
+        limits=limits,
         machine_id=start.get("machine_id") or None,
+        client_hash=client,
     )
     try:
-        await bridge.start()
-    except Exception as exc:  # Gemini unreachable: fall back to the scripted mock
-        log.warning("live connect failed, using scripted mode: %s", exc)
-        bridge.adapter = services.mock_live()
-        await bridge.start()
-        await WebSocketSink(ws).send_json(
-            {
-                "type": "mode",
-                "mode": "scripted",
-                "message": "Gemini Live unavailable: scripted demo.",
-            }
-        )
+        try:
+            await bridge.start()
+        except Exception as exc:  # Gemini unreachable: fall back to the scripted mock
+            log.warning("live connect failed, using scripted mode: %s", exc)
+            bridge.adapter = services.mock_live()
+            await bridge.start()
+            await WebSocketSink(ws).send_json(
+                {
+                    "type": "mode",
+                    "mode": "scripted",
+                    "message": "Gemini Live unavailable: scripted demo.",
+                }
+            )
+        if refusal is not None:
+            await WebSocketSink(ws).send_json(
+                {
+                    "type": "limit",
+                    "cap": refusal.cap,
+                    "mode": "scripted",
+                    "message": f"{refusal.message} You are in the scripted demo now: the same "
+                    "tools, data and rules, with typed or browser voice input.",
+                }
+            )
+        await _serve(ws, bridge)
+    finally:
+        if reserved:
+            services.guard.end(session_id)
+
+
+async def _serve(ws: WebSocket, bridge: LiveBridge) -> None:
     reader = asyncio.create_task(_reader(ws, bridge))
     ended = asyncio.create_task(bridge.wait())
     try:

@@ -117,3 +117,21 @@ Browser tests: `make e2e` (Playwright + Chromium) covers the E-42 scenario with 
   - languages seen;
   - top faults.
 
+
+## Public-link safety and observability
+
+The public link can be shared with judges without running up the Gemini bill:
+
+- **Caps on Gemini Live sessions:**
+  - `LIVE_MAX_CONCURRENT`, 5 at a time by default;
+  - `LIVE_SESSIONS_PER_IP_HOUR`, 15 per device per hour;
+  - `SESSION_MAX_SECONDS`, 10 minutes per session;
+  - `LIVE_DAILY_MINUTES`, a daily minute budget per IST day.
+- **When a cap is hit:** the session starts in scripted demo mode and the app says why.
+- **What is stored:** client IPs are kept only as a salted hash. Scripted sessions are never capped.
+- **Logs:** one JSON object per line on stdout (`LOG_FORMAT=json`), which Cloud Logging reads with the right severity. There are events for sessions, turns with latency, tool calls, fallbacks and errors.
+- **Endpoints:**
+  - `/metrics`: Prometheus text, with sessions, turns, turn latency, tool calls and latency, interruptions, fallbacks, cap refusals, active sessions and live minutes today.
+  - `/api/status`: real or mock adapters, the model and the caps, with no secrets.
+  - `/health`: the commit SHA.
+- **Build identity:** every page footer shows the commit SHA from the `GIT_SHA` build argument, then Cloud Run's revision, then `git`, else "unknown".

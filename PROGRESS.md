@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K07 merged; next item K08 (Public-link safety, build identity and observability).
+**Current:** K08 merged; next item K12 (Production data and deployment).
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -18,7 +18,7 @@
 - [x] K05 Gemini Live bridge (feat/k05-live-bridge)
 - [x] K06 Technician app (feat/k06-technician-app)
 - [x] K07 Supervisor console (feat/k07-supervisor-console)
-- [ ] K08 Public-link safety, build identity and observability (feat/k08-guards-observability)
+- [x] K08 Public-link safety, build identity and observability (feat/k08-guards-observability)
 - [ ] K09 Multimodal (feat/k09-multimodal)
 - [ ] K10 Knowledge capture (feat/k10-knowledge-capture)
 - [ ] K11 Knowledge admin (feat/k11-knowledge-admin)
