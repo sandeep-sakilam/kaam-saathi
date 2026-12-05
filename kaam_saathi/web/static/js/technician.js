@@ -60,6 +60,8 @@ const state = {
   lineLang: "en",
   talking: false,
   cards: new Map(),
+  photo: null, // last photo sent { blob, url, summary }: kept in the page only, for "Attach"
+  attached: new Set(), // work orders the last photo is already attached to
   latencies: [],
   events: [],
 };
@@ -283,6 +285,104 @@ function systemNote(text, kind = "info") {
   scrollDown();
 }
 
+// ------------------------------------------------------------------ photos (K09)
+const MAX_SIDE = 1280;
+
+/** Camera photos are downscaled to at most 1280 px JPEG before sending (sample photos are not). */
+async function shrink(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400_000) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && file.size < 1_500_000) return file;
+    const canvas = el("canvas", { width: Math.round(bmp.width * scale), height: Math.round(bmp.height * scale) });
+    canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    return await new Promise((res) => canvas.toBlob((b) => res(b || file), "image/jpeg", 0.85));
+  } catch (_) {
+    return file;
+  }
+}
+
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] || "");
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+async function sendPhoto(blob) {
+  if (!blob || blob.size === 0) return;
+  if (blob.size > 6 * 1024 * 1024) {
+    toast("That photo is too large (max 6 MB).", "error");
+    return;
+  }
+  bargeIn();
+  try {
+    await connect();
+  } catch (_) {
+    toast("Could not connect to the server. Check the network and try again.", "error");
+    return;
+  }
+  if (state.photo) URL.revokeObjectURL(state.photo.url);
+  state.photo = { blob, url: URL.createObjectURL(blob), summary: "" };
+  state.attached = new Set();
+  closeAgent();
+  state.user = null;
+  const bubble = userBubble(null);
+  bubble.classList.add("msg-photo");
+  bubble.querySelector(".text").append(
+    el("img", { src: state.photo.url, alt: "Photo you sent", "data-testid": "photo-thumb" }));
+  state.user = null;
+  scrollDown();
+  send({ type: "image", mime: blob.type || "image/jpeg", data: await toBase64(blob) });
+}
+
+function visionCard(r) {
+  hideEmpty();
+  const read = r.status === "read";
+  const facts = [];
+  if (r.error_codes && r.error_codes.length) facts.push(["Error", r.error_codes.join(", ")]);
+  if (r.machine_id) facts.push(["Machine", r.machine_id]);
+  if (r.model) facts.push(["Model", r.model]);
+  if (r.serial) facts.push(["Serial", r.serial]);
+  if (r.part_hint) facts.push(["Part", r.part_hint]);
+  const card = el("article", { class: `vision vision-${read ? "read" : "unread"}`, "data-testid": "vision-card" },
+    el("header", {}, el("span", { class: "action-kind", text: "Photo read" }),
+      el("span", { class: "vision-src", text: r.source && r.source.startsWith("gemini") ? "Gemini vision" : "demo reader" })),
+    facts.length
+      ? el("dl", {}, ...facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]))
+      : null,
+    r.display_text ? el("p", { class: "vision-text", text: `“${r.display_text}”` }) : null,
+    r.message ? el("p", { class: "action-hint", text: r.message }) : null,
+    read && (r.machine_id || (r.error_codes || []).length)
+      ? el("p", { class: "action-hint", text: "Kaam-Saathi checks this with you before searching." }) : null);
+  if (state.photo) state.photo.summary = [r.error_codes && r.error_codes[0], r.machine_id].filter(Boolean).join(" on ");
+  convo.append(card);
+  scrollDown();
+}
+
+async function attachPhoto(woRef, button) {
+  const id = String(woRef).replace(/^WO-/, "");
+  if (!state.photo || !/^\d+$/.test(id)) return;
+  button.disabled = true;
+  const caption = state.photo.summary ? `Photo: ${state.photo.summary}` : "Photo from the technician";
+  const q = new URLSearchParams({ caption, session_id: state.sessionId || "" });
+  try {
+    const res = await fetch(`/api/work-orders/${id}/photos?${q}`, {
+      method: "POST", body: state.photo.blob, headers: { "Content-Type": state.photo.blob.type || "image/jpeg" },
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.detail || res.statusText);
+    state.attached.add(woRef);
+    button.replaceWith(el("span", { class: "attached", "data-testid": "photo-attached", text: `Photo attached to ${woRef}` }));
+  } catch (err) {
+    button.disabled = false;
+    toast(`Could not attach the photo: ${err.message}`, "error");
+  }
+}
+
 // ------------------------------------------------------------------ action cards
 function upsertCard(a) {
   let card = state.cards.get(a.id);
@@ -330,6 +430,16 @@ function upsertCard(a) {
         send({ type: "undo", action_id: a.id });
       },
     }));
+  }
+  const wo = result.work_order;
+  if (wo && state.photo && ["confirmed", "approved"].includes(a.status)) {
+    if (state.attached.has(wo)) buttons.append(el("span", { class: "attached", text: `Photo attached to ${wo}` }));
+    else {
+      buttons.append(el("button", {
+        type: "button", class: "btn", "data-testid": "attach-photo", text: `Attach photo to ${wo}`,
+        onclick: (e) => attachPhoto(wo, e.currentTarget),
+      }));
+    }
   }
   if (buttons.childElementCount) card.append(buttons);
   tickUndo();
@@ -444,6 +554,9 @@ function handle(msg) {
       closeAgent();
       state.user = null;
       scrollDown();
+      break;
+    case "vision":
+      visionCard(msg.reading || {});
       break;
     case "notice":
       toast(msg.message, msg.level === "warn" ? "warn" : "info");
@@ -610,6 +723,23 @@ $("#text-form").addEventListener("submit", (e) => {
 for (const chip of document.querySelectorAll("[data-say]")) {
   chip.addEventListener("click", () => sendText(chip.dataset.say));
 }
+
+for (const chip of document.querySelectorAll("[data-photo]")) {
+  chip.addEventListener("click", async () => {
+    try {
+      const res = await fetch(chip.dataset.photo);
+      await sendPhoto(await res.blob());
+    } catch (_) {
+      toast("Could not load the sample photo.", "error");
+    }
+  });
+}
+
+$("#photo-input").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (file) await sendPhoto(await shrink(file));
+});
 
 // ------------------------------------------------------------------ machines, reset
 async function loadMachines() {

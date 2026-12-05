@@ -22,7 +22,8 @@ CallTool = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
 YES = {
     "haan", "han", "haa", "ha", "yes", "yeah", "yep", "ok", "okay", "theek", "thik", "confirm",
     "karo", "kardo", "avunu", "sare", "aama", "aamaa", "sari", "seri", "हाँ", "हां", "ठीक",
-    "करो", "అవును", "సరే", "చేయండి", "ஆமா", "ஆமாம்", "சரி", "பண்ணுங்க",
+    "करो", "అవును", "సరే", "చేయండి", "ஆமா", "ஆமாம்", "சரி", "பண்ணுங்க", "right", "correct",
+    "sahi", "सही", "కరెక్ట్",
 }  # fmt: skip
 NO = {"no", "nahi", "nahin", "mat", "vaddu", "venda", "vendam", "नहीं", "వద్దు", "வேண்டாம்"}
 UNDO = {"undo", "cancel", "wapas", "vapas", "galti", "radd", "raddu", "venakki", "rathu",
@@ -72,6 +73,10 @@ T: dict[str, dict[str, str]] = {
         "status": "Action {id} is {status}.",
         "correction": "Corrected.",
         "machine_unknown": "Which machine is it? Please say the machine number, like P-301.",
+        "photo_confirm": "I see error {code} on {machine}, right?",
+        "photo_machine": "This is {machine}, {model}. Which error code is showing?",
+        "photo_unread": "I could not read a machine or an error code in that photo. Please say the machine and the code.",
+        "photo_retry": "Okay. Please say the machine and the error code.",
         "wo_created": "{wo} created",
         "reserved": "{parts} reserved",
         "note": " Note: {note}",
@@ -103,6 +108,10 @@ T: dict[str, dict[str, str]] = {
         "status": "एक्शन {id}: {status}।",
         "correction": "ठीक किया।",
         "machine_unknown": "कौन सी मशीन है? मशीन नंबर बोलिए, जैसे P-301।",
+        "photo_confirm": "मुझे {machine} पर एरर {code} दिख रहा है, सही?",
+        "photo_machine": "यह {machine} है, {model}। कौन सा एरर कोड दिख रहा है?",
+        "photo_unread": "फ़ोटो में मशीन या एरर कोड नहीं पढ़ पाया। मशीन और कोड बोलिए।",
+        "photo_retry": "ठीक है। मशीन और एरर कोड बोलिए।",
         "wo_created": "{wo} बन गया",
         "reserved": "{parts} रिज़र्व हो गया",
         "note": " नोट: {note}",
@@ -134,6 +143,10 @@ T: dict[str, dict[str, str]] = {
         "status": "Action {id}: {status}.",
         "correction": "Theek kar diya.",
         "machine_unknown": "Kaunsi machine hai? Machine number boliye, jaise P-301.",
+        "photo_confirm": "Mujhe {machine} par error {code} dikh raha hai, sahi?",
+        "photo_machine": "Yeh {machine} hai, {model}. Kaunsa error code dikh raha hai?",
+        "photo_unread": "Photo mein machine ya error code padh nahi paaya. Machine aur code boliye.",
+        "photo_retry": "Theek hai. Machine aur error code boliye.",
         "wo_created": "{wo} ban gaya",
         "reserved": "{parts} reserve ho gaya",
         "note": " Note: {note}",
@@ -165,6 +178,10 @@ T: dict[str, dict[str, str]] = {
         "status": "యాక్షన్ {id}: {status}.",
         "correction": "సరిచేశాను.",
         "machine_unknown": "ఏ మెషిన్? మెషిన్ నంబర్ చెప్పండి, ఉదాహరణకు P-301.",
+        "photo_confirm": "{machine} మీద ఎర్రర్ {code} కనిపిస్తోంది, కరెక్టేనా?",
+        "photo_machine": "ఇది {machine}, {model}. ఏ ఎర్రర్ కోడ్ వస్తోంది?",
+        "photo_unread": "ఫోటోలో మెషిన్ లేదా ఎర్రర్ కోడ్ చదవలేకపోయాను. మెషిన్, కోడ్ చెప్పండి.",
+        "photo_retry": "సరే. మెషిన్, ఎర్రర్ కోడ్ చెప్పండి.",
         "wo_created": "{wo} క్రియేట్ అయింది",
         "reserved": "{parts} రిజర్వ్ అయింది",
         "note": " నోట్: {note}",
@@ -196,6 +213,10 @@ T: dict[str, dict[str, str]] = {
         "status": "ஆக்ஷன் {id}: {status}.",
         "correction": "திருத்திட்டேன்.",
         "machine_unknown": "எந்த மெஷின்? மெஷின் எண்ணைச் சொல்லுங்க, உதாரணம் P-301.",
+        "photo_confirm": "{machine}-ல் எரர் {code} தெரிகிறது, சரியா?",
+        "photo_machine": "இது {machine}, {model}. எந்த எரர் கோட் வருகிறது?",
+        "photo_unread": "போட்டோவில் மெஷின் அல்லது எரர் கோட் படிக்க முடியவில்லை. மெஷின், கோட் சொல்லுங்க.",
+        "photo_retry": "சரி. மெஷின், எரர் கோட் சொல்லுங்க.",
         "wo_created": "{wo} உருவாக்கப்பட்டது",
         "reserved": "{parts} ரிசர்வ் செய்யப்பட்டது",
         "note": " குறிப்பு: {note}",
@@ -326,6 +347,7 @@ class BrainState:
     pending_details: dict[str, Any] = field(default_factory=dict)
     last_action: str | None = None
     history: list[str] = field(default_factory=list)
+    photo: str | None = None  # "<machine> <code>" read from a photo, awaiting confirmation
 
 
 class ScriptedBrain:
@@ -366,6 +388,12 @@ class ScriptedBrain:
         if _has(words, HISTORY):
             return await self._history(call)
         is_yes = bool(words & {normalise(y) for y in YES}) and len(words) <= 6
+        if st.photo is not None and not st.pending_action:
+            seen, st.photo = st.photo, None
+            if is_yes:  # confirmed what the photo showed: search it now
+                return await self._diagnose(seen, call)
+            if (words & {normalise(n) for n in NO}) and len(words) <= 4:
+                return [self.t("photo_retry")]
         if is_yes and st.pending_action:
             return await self._confirm(call)
         if is_yes and st.offer:
@@ -621,10 +649,28 @@ class ScriptedBrain:
             )
         ]
 
+    # --------------------------------------------------------------- photos
+    def _photo(self, r: dict[str, Any]) -> list[str]:
+        """A photo was read: confirm what it shows before searching (never search on a guess)."""
+        st = self.state
+        st.photo = None
+        machine, codes = r.get("machine_id"), list(r.get("error_codes") or [])
+        if r.get("status") != "read" or not (machine or codes):
+            return [self.t("photo_unread")]
+        if machine:
+            st.machine_id = machine
+        if codes:
+            st.photo = f"{machine or ''} {codes[0]}".strip()
+            st.offer = None
+            return [self.t("photo_confirm", code=codes[0], machine=machine or "?")]
+        return [self.t("photo_machine", machine=machine, model=r.get("model") or "")]
+
     # --------------------------------------------------------------- notices
     def notice(self, message: dict[str, Any]) -> list[str]:
         """Events pushed into the session: supervisor decisions, card Undo, machine picked."""
         kind = message.get("type")
+        if kind == "photo":
+            return self._photo(message.get("reading") or {})
         if kind == "machine":
             self.state.machine_id = message.get("machine_id") or self.state.machine_id
             return []

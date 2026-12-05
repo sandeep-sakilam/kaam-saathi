@@ -27,11 +27,10 @@ from kaam_saathi.guards import CapDecision, client_key
 from kaam_saathi.live.bridge import LiveBridge
 from kaam_saathi.observability import METRICS, event
 from kaam_saathi.services import Services
+from kaam_saathi.vision import MAX_IMAGE_BYTES
 
 log = logging.getLogger(__name__)
 router = APIRouter()
-
-MAX_IMAGE_BYTES = 6 * 1024 * 1024
 
 
 class WebSocketSink:
@@ -79,6 +78,9 @@ async def _reader(ws: WebSocket, bridge: LiveBridge) -> None:
                 continue
             if len(raw) <= MAX_IMAGE_BYTES:
                 await bridge.on_image(raw, str(data.get("mime", "image/jpeg")))
+            else:
+                too_big = {"status": "error", "message": "Photo too large (max 6 MB)."}
+                await ws.send_text(json.dumps({"type": "vision", "reading": too_big}))
         elif kind == "stop":
             await bridge.close("ended by user")
             return

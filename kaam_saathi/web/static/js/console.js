@@ -196,7 +196,9 @@ async function loadWorkOrders() {
       el("th", { scope: "row", text: w.ref }),
       el("td", { text: w.machine_id }),
       el("td", { text: w.fault_code || "–" }),
-      el("td", { text: w.title }),
+      el("td", {}, w.title, ...(w.photos || []).map((p, i) => el("a", {
+        class: "wo-photo", href: p.url, target: "_blank", rel: "noopener", "data-testid": "wo-photo",
+        title: p.caption || "Photo", text: ` 📷${w.photos.length > 1 ? i + 1 : ""}` }))),
       el("td", {}, el("span", { class: `prio prio-${w.priority}`, text: w.priority })),
       el("td", { text: w.status.replace("_", " ") }),
       el("td", { text: fmtTime(w.created_at) })));
@@ -261,6 +263,10 @@ function feedLine(msg) {
       return ["approval", `Technician withdrew the approval request for ${msg.action_id}`];
     case "escalation":
       return ["escalation", `Escalation #${msg.escalation.id} ${msg.escalation.status}: ${msg.escalation.reason}`];
+    case "photo_attached":
+      return ["action", `Photo attached to ${msg.work_order}`];
+    case "photo":
+      return ["turn", `${msg.session_id}: photo read: ${msg.summary}`];
     case "work_order":
       return ["action", `Work order WO-${msg.work_order_id} changed`];
     case "fault":
@@ -280,6 +286,7 @@ const REFRESH = {
   approval_withdrawn: ["approvals", "metrics"],
   escalation: ["escalations", "metrics"],
   work_order: ["workOrders"],
+  photo_attached: ["workOrders"],
   fault: ["faults", "metrics"],
 };
 

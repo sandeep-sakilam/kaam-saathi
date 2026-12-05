@@ -170,6 +170,19 @@ main { max-width: 980px; margin: 0 auto; padding: 12px; }
 .examples .chip, .quick .chip { flex: 0 0 auto; }
 .examples-label { align-self: center; font-size: .85rem; font-weight: 700; color: var(--muted); }
 .text-form { display: flex; gap: 8px; }
+.photo-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.photo-btn:focus-within { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+.chip-photo::before { content: "📷 "; }
+.msg-photo img { display: block; max-width: min(260px, 70vw); max-height: 200px; border-radius: 8px; margin-top: 4px; }
+.vision { align-self: stretch; background: var(--card); border-left: 5px solid var(--brand-2); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); }
+.vision-unread { border-left-color: var(--warn); }
+.vision header { display: flex; justify-content: space-between; gap: 8px; }
+.vision-src { font-size: .78rem; color: var(--muted); }
+.vision dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 6px 0; }
+.vision dt { font-size: .85rem; color: var(--muted); }
+.vision dd { margin: 0; font-weight: 700; }
+.vision-text { margin: 4px 0; font-family: ui-monospace, monospace; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.attached { font-size: .9rem; font-weight: 700; color: var(--ok); align-self: center; }
 .text-form input {
   flex: 1 1 auto; min-width: 0; font: inherit; font-size: 1rem; min-height: 48px; padding: 8px 14px;
   border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);

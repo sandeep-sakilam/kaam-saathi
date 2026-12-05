@@ -125,6 +125,23 @@ class WorkOrder(Base):
     time_to_fix_min: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
+class WorkOrderPhoto(Base):
+    """A photo the technician chose to attach to a work order (K09). Re-encoded as JPEG with
+    the metadata (EXIF, GPS) stripped; photos that are only read are never stored."""
+
+    __tablename__ = "work_order_photos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_orders.id"), index=True)
+    mime: Mapped[str] = mapped_column(String(32), default="image/jpeg")
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    width: Mapped[int] = mapped_column(Integer, default=0)
+    height: Mapped[int] = mapped_column(Integer, default=0)
+    caption: Mapped[str] = mapped_column(String(300), default="")
+    session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(TS, default=utcnow)
+
+
 class ProposedAction(Base):
     __tablename__ = "proposed_actions"
 

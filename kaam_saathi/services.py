@@ -22,6 +22,7 @@ from kaam_saathi.live.adapter import LiveAdapter
 from kaam_saathi.live.bridge import BridgeContext, BridgeLimits
 from kaam_saathi.live.mock_live import MockLiveAdapter
 from kaam_saathi.settings import Settings
+from kaam_saathi.vision import GeminiVision, MachineRef, MockVision, Reading, VisionReader
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +60,24 @@ class Services:
             )
         return self.mock_live()
 
+    def vision(self) -> VisionReader:
+        """Photo reader (K09): Gemini when a key is set, else the demo-photo mock."""
+        reader: VisionReader | None = self.extra.get("vision")
+        if reader is None:
+            machines = [
+                MachineRef(m.id, m.name, m.model, m.oem, list(m.error_codes))
+                for m in self.cmms.list_machines()
+            ]
+            if self.text.is_mock:
+                reader = MockVision(machines)
+            else:
+                reader = GeminiVision(self.text, machines)
+            self.extra["vision"] = reader
+        return reader
+
+    async def read_image(self, data: bytes, mime_type: str) -> Reading:
+        return await self.vision().read(data, mime_type)
+
     def system_instruction(self) -> str:
         return instructions.render(self.cmms.list_machines())
 
@@ -74,6 +93,7 @@ class Services:
             fallback_adapter=self.mock_live,
             publish=self.bus.publish,
             active=self.active_sessions,
+            read_image=self.read_image,
         )
 
     def bridge_limits(self) -> BridgeLimits:
@@ -108,6 +128,10 @@ class Services:
                 "model": self.embedder.name if self.embedder else "",
             },
             "retriever": {"adapter": self.knowledge.retriever_name},
+            "vision": {
+                "adapter": "mock" if self.text.is_mock else "gemini",
+                "model": "demo photos only" if self.text.is_mock else self.text.name,
+            },
             "cmms": {"adapter": self.cmms.name},
             "database": {"adapter": self.db.dialect},
         }

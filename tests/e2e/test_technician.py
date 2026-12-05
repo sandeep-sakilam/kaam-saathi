@@ -168,3 +168,44 @@ def test_phone_layout(browser: Any, base_url: str) -> None:
     ptt = pg.get_by_test_id("ptt").bounding_box()
     assert ptt and ptt["width"] >= 44 and ptt["height"] >= 44
     ctx.close()
+
+
+def test_photo_confirmed_before_search_and_attached(page: Any, base_url: str) -> None:
+    """K09 / acceptance 8: a sample photo of the error display is read, confirmed, searched,
+    and attached to the work order that follows."""
+    click_and_wait(page, page.get_by_test_id("sample-photo-p301"))
+    expect(page.get_by_test_id("photo-thumb").last).to_be_visible()
+    vision = page.get_by_test_id("vision-card").last
+    expect(vision).to_contain_text("E-42")
+    expect(vision).to_contain_text("P-301")
+    agent = page.get_by_test_id("msg-agent").last
+    expect(agent).to_contain_text("I see error E-42 on P-301, right?")
+    expect(agent.get_by_test_id("citation")).to_have_count(0)  # nothing searched yet
+
+    click_and_wait(page, page.get_by_test_id("quick-yes"))
+    agent = page.get_by_test_id("msg-agent").last
+    expect(agent).to_contain_text("safety")
+    expect(agent.get_by_test_id("citation").filter(has_text="Manual P-301")).to_have_count(1)
+
+    click_and_wait(page, page.get_by_role("button", name="Work order", exact=True))
+    click_and_wait(page, page.get_by_test_id("quick-yes"))
+    card = page.get_by_test_id("action-card").last
+    expect(card.get_by_test_id("action-status")).to_have_text("Done")  # no costly part
+    attach = card.get_by_test_id("attach-photo")
+    expect(attach).to_be_visible()
+    wo_ref = attach.inner_text().rsplit(" ", 1)[-1]
+    attach.click()
+    expect(card.get_by_test_id("photo-attached")).to_contain_text(wo_ref)
+    wos = page.request.get(f"{base_url}/api/work-orders").json()
+    wo = next(w for w in wos if w["ref"] == wo_ref)
+    assert wo["photos"] and wo["photos"][0]["caption"] == "Photo: E-42 on P-301"
+
+
+def test_photo_upload_from_camera_input(page: Any) -> None:
+    from kaam_saathi.vision import DEMO_DIR
+
+    n = turns(page)
+    page.get_by_test_id("photo-input").set_input_files(str(DEMO_DIR / "error-display-hp1.png"))
+    page.wait_for_function(f"window.KS.events.filter(e => e === 'turn_complete').length > {n}")
+    expect(page.get_by_test_id("vision-card").last).to_contain_text("H-21")
+    expect(page.get_by_test_id("msg-agent").last).to_contain_text("H-21 on HP-1")
