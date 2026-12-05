@@ -32,3 +32,6 @@ playwright-report/
 .DS_Store
 .idea/
 .vscode/
+
+# Local-only build CA bundle (see docker/ca/README.md)
+docker/ca/*.pem

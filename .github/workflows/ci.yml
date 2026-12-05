@@ -36,3 +36,28 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs ks | tail -50
+
+  docker-legacy:
+    name: Docker build without BuildKit (Cloud Build default)
+    runs-on: ubuntu-latest
+    env:
+      DOCKER_BUILDKIT: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: No BuildKit-only syntax in the Dockerfile
+        run: |
+          if grep -nE -- '--mount|^# *syntax=|<<[A-Z]' Dockerfile; then
+            echo "Dockerfile uses BuildKit-only syntax; Cloud Build's default builder will fail" >&2
+            exit 1
+          fi
+      - name: Build with the classic builder
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t kaam-saathi:legacy .
+      - name: Start with no keys and check scripted demo mode
+        run: |
+          docker run -d --name ksl -p 8080:8080 kaam-saathi:legacy
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health && break; sleep 2; done
+          curl -fsS http://localhost:8080/health | grep -q '"sha":"${{ github.sha }}"'
+          curl -fsS http://localhost:8080/ | grep -q "Gemini key not set: scripted demo"
+      - name: Container logs
+        if: always()
+        run: docker logs ksl | tail -50

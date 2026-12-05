@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K04 merged; next item K05 (Gemini Live bridge).
+**Current:** K04 merged; fix/cloud-build-no-buildkit merged (Dockerfile builds without BuildKit, CI job `docker-legacy`); next item K05 (Gemini Live bridge).
 
 ## Backlog
 
