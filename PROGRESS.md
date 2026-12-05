@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K05 merged; next item K06 (Technician app).
+**Current:** K06 merged; next item K07 (Supervisor console).
 
 ## Backlog
 
@@ -9,7 +9,7 @@
 - [x] K03 Knowledge engine (feat/k03-knowledge-engine)
 - [x] K04 CMMS tools and business rules (feat/k04-cmms-tools)
 - [x] K05 Gemini Live bridge (feat/k05-live-bridge)
-- [ ] K06 Technician app (feat/k06-technician-app)
+- [x] K06 Technician app (feat/k06-technician-app)
 - [ ] K07 Supervisor console (feat/k07-supervisor-console)
 - [ ] K08 Public-link safety, build identity and observability (feat/k08-guards-observability)
 - [ ] K09 Multimodal (feat/k09-multimodal)

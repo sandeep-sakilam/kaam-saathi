@@ -484,3 +484,32 @@ def test_status_reports_live_adapter(client: TestClient) -> None:
     status = client.get("/api/status").json()
     assert status["adapters"]["live"]["adapter"] == "mock-live"
     assert status["adapters"]["live"]["model"] == "scripted-demo"
+
+
+def test_card_undo_button_and_machine_selector(app_client: tuple[Any, TestClient]) -> None:
+    """`undo` from the card undoes at once and the agent acknowledges; `machine` sets context."""
+    _, c = app_client
+    with c.websocket_connect("/ws/live") as ws:
+        _start(ws)
+        ws.send_text(json.dumps({"type": "machine", "machine_id": "CV-5"}))
+        r = _say(ws, "E3 aa raha hai, work order banao")  # machine comes from the selector
+        action = r["actions"][-1]
+        assert action["details"]["machine_id"] == "CV-5"
+        r = _say(ws, "haan")
+        assert r["actions"][-1]["status"] == "confirmed"
+        ws.send_text(json.dumps({"type": "undo", "action_id": action["id"]}))
+        r = _collect(ws)
+        assert r["actions"][-1]["status"] == "undone"
+        assert "tool_result" in r["types"]
+        assert "cancelled" in r["reply"].lower() or "wapas" in r["reply"].lower()
+
+
+def test_correction_publishes_replaced_card(app_client: tuple[Any, TestClient]) -> None:
+    _, c = app_client
+    with c.websocket_connect("/ws/live") as ws:
+        _start(ws)
+        _say(ws, "CV-5 conveyor E3 aa raha hai")
+        first = _say(ws, "work order banao, line 60 minute se band hai")["actions"][-1]
+        r = _say(ws, "60 nahi, 20")
+        statuses = {a["id"]: a["status"] for a in r["actions"]}
+        assert statuses[first["id"]] == "superseded"

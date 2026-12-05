@@ -2,7 +2,8 @@
 
 Protocol. Client -> server: binary frames are PCM16 mono 16 kHz microphone audio; text
 frames are JSON: `start` {mode, machine_id}, `text` {text}, `audio_end`, `image`
-{data (base64), mime}, `interrupt`, `stop`. Server -> client: binary frames are PCM16
+{data (base64), mime}, `interrupt`, `undo` {action_id} (card button), `machine`
+{machine_id} (selector), `stop`, `ping`. Server -> client: binary frames are PCM16
 reply audio at the `output_rate` announced in `ready`; JSON messages: ready, transcript,
 citations, tool_call, tool_result, action, approval_decided, interrupted, latency,
 turn_complete, mode, notice, session_end.
@@ -64,6 +65,10 @@ async def _reader(ws: WebSocket, bridge: LiveBridge) -> None:
             await bridge.on_audio_end()
         elif kind == "interrupt":
             await bridge.on_interrupt()
+        elif kind == "undo":
+            await bridge.on_undo(str(data.get("action_id", "")))
+        elif kind == "machine":
+            await bridge.on_machine(data.get("machine_id"))
         elif kind == "image":
             try:
                 raw = base64.b64decode(str(data.get("data", "")), validate=True)

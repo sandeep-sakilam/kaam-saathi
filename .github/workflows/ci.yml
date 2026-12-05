@@ -20,6 +20,18 @@ jobs:
       - run: uv sync --all-extras
       - run: make check
 
+  e2e:
+    name: Browser end-to-end (Playwright, scripted mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-extras
+      - run: uv run playwright install --with-deps chromium
+      - run: make e2e
+
   docker:
     name: Keyless Docker start
     runs-on: ubuntu-latest

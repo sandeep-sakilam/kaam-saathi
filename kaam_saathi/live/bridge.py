@@ -250,6 +250,45 @@ class LiveBridge:
         if self.live is not None:
             await self.live.interrupt()
 
+    async def on_undo(self, action_id: str) -> dict[str, Any]:
+        """The Undo button on an action card: undo now, then let the agent acknowledge it."""
+        action_id = str(action_id).strip()[:20]
+        if not action_id or self.ended:
+            return {"ok": False, "error": "no session"}
+        self.last_activity = time.monotonic()
+        result = await asyncio.to_thread(
+            self.ctx.tools_call, self.session_id, "undo_action", {"action_id": action_id}
+        )
+        await self._send(
+            {"type": "tool_result", "name": "undo_action", "ok": result.get("ok", True),
+             "error": result.get("error"), "source": "button"}
+        )  # fmt: skip
+        if self.live is not None:
+            send_event = getattr(self.live, "send_event_notice", None)
+            if send_event is not None:
+                await send_event({"type": "undo_done", "action_id": action_id, "result": result})
+            else:
+                what = result.get("message") or result.get("error") or result.get("status")
+                await self.live.send_notice(
+                    f"The technician pressed Undo on action {action_id} in the app. Result: "
+                    f"{what}. Do not call undo_action again; confirm briefly in their language."
+                )
+        return result
+
+    async def on_machine(self, machine_id: str | None) -> None:
+        """Machine picked in the app's selector: context for the agent, no reply needed."""
+        self.machine_id = (machine_id or "").strip()[:20] or None
+        if self.live is None or not self.machine_id:
+            return
+        send_event = getattr(self.live, "send_event_notice", None)
+        if send_event is not None:
+            await send_event({"type": "machine", "machine_id": self.machine_id})
+        else:
+            await self.live.send_notice(
+                f"The technician selected machine {self.machine_id} in the app. "
+                "Use it as the machine unless they say otherwise. Do not reply to this notice."
+            )
+
     async def notify_model(self, text: str) -> None:
         if self.live is not None:
             await self.live.send_notice(text)
