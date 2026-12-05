@@ -142,6 +142,13 @@ def build_pdf(html_path: Path, pdf_path: Path) -> int:
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         page.goto(html_path.as_uri())
         page.wait_for_load_state("networkidle")
+        over = page.evaluate(
+            "() => [...document.querySelectorAll('section.slide')]"
+            ".map((s, i) => [i + 1, s.scrollHeight - s.clientHeight]).filter(([, d]) => d > 1)"
+        )
+        if over:  # text would be cut off in the PDF
+            browser.close()
+            raise SystemExit(f"slide content overflows (slide, extra px): {over}")
         page.pdf(path=str(pdf_path), width="1280px", height="720px", print_background=True,
                  margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})  # fmt: skip
         slides = page.locator("section.slide").count()

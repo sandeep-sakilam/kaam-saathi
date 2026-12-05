@@ -17,6 +17,7 @@ from kaam_saathi.gemini.text import GeminiText, MockText, TextModel
 from kaam_saathi.guards import LiveGuard
 from kaam_saathi.knowledge.embeddings import Embedder, GeminiEmbedder, MockEmbedder
 from kaam_saathi.knowledge.service import KnowledgeService
+from kaam_saathi.knowledge.vertex import DiscoveryEngineSearch, VertexSearchRetriever
 from kaam_saathi.live import instructions
 from kaam_saathi.live.adapter import LiveAdapter
 from kaam_saathi.live.bridge import BridgeContext, BridgeLimits
@@ -127,7 +128,14 @@ class Services:
                 ),
                 "model": self.embedder.name if self.embedder else "",
             },
-            "retriever": {"adapter": self.knowledge.retriever_name},
+            "retriever": {
+                "adapter": self.knowledge.retriever_name,
+                "vertex": (
+                    f"data store {s.vertex_search_data_store} ({s.vertex_search_location})"
+                    if s.vertex_configured
+                    else "not configured"
+                ),
+            },
             "vision": {
                 "adapter": "mock" if self.text.is_mock else "gemini",
                 "model": "demo photos only" if self.text.is_mock else self.text.name,
@@ -149,6 +157,20 @@ class Services:
         }
 
 
+def vertex_retriever(settings: Settings, knowledge: KnowledgeService) -> VertexSearchRetriever:
+    """Vertex AI Search over the exported passages, falling back to the local index."""
+    search = DiscoveryEngineSearch(
+        settings.vertex_search_project,
+        settings.vertex_search_location,
+        settings.vertex_search_data_store,
+        settings.vertex_search_engine,
+    )
+    local = "hybrid" if knowledge.embedder is not None else "lexical"
+    return VertexSearchRetriever(
+        search, chunks=lambda: knowledge.chunks, fallback=lambda: knowledge.retriever(local)
+    )
+
+
 def build_services(settings: Settings, db: Database) -> Services:
     text: TextModel
     embedder: Embedder | None
@@ -165,6 +187,8 @@ def build_services(settings: Settings, db: Database) -> Services:
     knowledge = KnowledgeService(
         db, embedder=embedder, retriever=settings.retriever_name, dense_threshold=dense_threshold
     )
+    if settings.vertex_configured:
+        knowledge.vertex = vertex_retriever(settings, knowledge)
     cmms: Cmms
     if settings.cmms_adapter == "rest" and settings.cmms_base_url:
         cmms = RestCmms(settings.cmms_base_url, settings.cmms_api_token)
