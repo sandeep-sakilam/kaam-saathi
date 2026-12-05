@@ -35,6 +35,8 @@ def page_context(request: Request, settings: Settings, **extra: Any) -> dict[str
         "sha": git_sha(),
         "short_sha": short_sha(),
         "version": __version__,
+        "live_model": settings.gemini_live_model if settings.gemini_key_set else "scripted-demo",
+        "console_url": None,  # the supervisor console arrives in K07
         **extra,
     }
 

@@ -85,3 +85,17 @@ The CMMS sits behind the `Cmms` interface: `DbCmms` (demo plant) or `RestCmms` (
 
 WebSocket protocol. The client sends binary frames of mic audio, plus JSON messages `start` {mode, machine_id}, `text`, `audio_end`, `image` {data, mime}, `interrupt`, `stop` and `ping`. The server sends binary frames of reply audio, plus JSON messages `ready`, `transcript`, `citations`, `tool_call`, `tool_result`, `action`, `approval_decided`, `interrupted`, `latency`, `turn_complete`, `mode`, `notice` and `session_end`.
 
+## Technician app
+
+`/` is a plain HTML/CSS/JavaScript page (no build step) made for a phone on the floor:
+
+- **Talk:** one large push-to-talk button (or hold the space bar), plus a hands-free mode. The microphone opens with the browser's noise suppression, echo cancellation and auto gain. An AudioWorklet (`static/js/pcm-worklet.js`) sends 16 kHz PCM16. Reply audio plays at 24 kHz, and pressing talk while it plays interrupts it.
+- **Live transcript** with the detected language (Hindi, Hinglish, Telugu, Tenglish, Tamil, Tanglish, English).
+- **Citation chips** open the source passage in its original language, with on-demand translation. Safety sources are marked.
+- **Action cards** show each action through its states: proposed → waiting for supervisor / done → approved / rejected / undone, plus replaced, expired and withdrawn. They have Yes/No buttons and an Undo countdown (2 minutes).
+- **Latency badge** on every reply, with a running median.
+- **Other controls:** machine selector, speech-language selector, voice replies on/off, and Reset demo.
+- **Scripted demo mode** (no key, or chosen with the "Scripted demo" switch when a key is set): example phrases in Hindi, Telugu, Tamil and English, quick replies, typed input, browser speech recognition and speech synthesis. It uses the same tools and cards.
+
+Browser tests: `make e2e` (Playwright + Chromium) covers the E-42 scenario with approval, rejection and undo, the correction, an interruption, Reset demo and the phone layout.
+

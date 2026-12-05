@@ -14,7 +14,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from kaam_saathi.knowledge.text import detect_language, find_codes, normalise, tokenize
+from kaam_saathi.knowledge.text import code_key, detect_language, find_codes, normalise, tokenize
 
 CallTool = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
 
@@ -48,9 +48,9 @@ T: dict[str, dict[str, str]] = {
     "en": {
         "safety": "Safety first: {s}",
         "meaning": "{code}: {s}",
-        "history": "Past ticket {cite}: {s}",
+        "history": "Same fault before, {cite}: {s}",
         "tip": "Senior's tip, {cite}: {s}",
-        "wiki": "Wiki, {cite}: {s}",
+        "wiki": "{cite}: {s}",
         "offer_spares": "Shall I check the spare part in the store?",
         "not_found": "I could not find this in the plant's documents. Shall I send it to the senior engineer?",
         "ask_machine": "Which machine and which error code is showing?",
@@ -79,9 +79,9 @@ T: dict[str, dict[str, str]] = {
     "hi": {
         "safety": "पहले सेफ्टी: {s}",
         "meaning": "{code}: {s}",
-        "history": "पिछला टिकट {cite}: {s}",
+        "history": "पहले भी यही हुआ था, {cite}: {s}",
         "tip": "सीनियर की टिप, {cite}: {s}",
-        "wiki": "विकी, {cite}: {s}",
+        "wiki": "{cite}: {s}",
         "offer_spares": "स्टोर में स्पेयर पार्ट चेक करूँ?",
         "not_found": "प्लांट के डॉक्युमेंट्स में यह नहीं मिला। सीनियर इंजीनियर को भेज दूँ?",
         "ask_machine": "कौन सी मशीन है और कौन सा एरर कोड दिख रहा है?",
@@ -110,9 +110,9 @@ T: dict[str, dict[str, str]] = {
     "hi-en": {
         "safety": "Pehle safety: {s}",
         "meaning": "{code}: {s}",
-        "history": "Pichhla ticket {cite}: {s}",
+        "history": "Pehle bhi aisa hua tha, {cite}: {s}",
         "tip": "Senior ka tip, {cite}: {s}",
-        "wiki": "Wiki, {cite}: {s}",
+        "wiki": "{cite}: {s}",
         "offer_spares": "Store mein spare part check karun?",
         "not_found": "Plant ke documents mein yeh nahi mila. Senior engineer ko bhej doon?",
         "ask_machine": "Kaunsi machine hai aur kaunsa error code dikh raha hai?",
@@ -141,9 +141,9 @@ T: dict[str, dict[str, str]] = {
     "te": {
         "safety": "ముందు సేఫ్టీ: {s}",
         "meaning": "{code}: {s}",
-        "history": "పాత టికెట్ {cite}: {s}",
+        "history": "ఇంతకు ముందు కూడా ఇలా జరిగింది, {cite}: {s}",
         "tip": "సీనియర్ టిప్, {cite}: {s}",
-        "wiki": "వికీ, {cite}: {s}",
+        "wiki": "{cite}: {s}",
         "offer_spares": "స్టోర్ లో స్పేర్ పార్ట్ చెక్ చేయమంటారా?",
         "not_found": "ప్లాంట్ డాక్యుమెంట్స్ లో ఇది దొరకలేదు. సీనియర్ ఇంజనీర్ కి పంపమంటారా?",
         "ask_machine": "ఏ మెషిన్, ఏ ఎర్రర్ కోడ్ వస్తోంది?",
@@ -172,9 +172,9 @@ T: dict[str, dict[str, str]] = {
     "ta": {
         "safety": "முதலில் பாதுகாப்பு: {s}",
         "meaning": "{code}: {s}",
-        "history": "பழைய டிக்கெட் {cite}: {s}",
+        "history": "முன்னாடியும் இப்படி ஆச்சு, {cite}: {s}",
         "tip": "சீனியர் டிப், {cite}: {s}",
-        "wiki": "விக்கி, {cite}: {s}",
+        "wiki": "{cite}: {s}",
         "offer_spares": "ஸ்டோரில் ஸ்பேர் பார்ட் செக் பண்ணட்டுமா?",
         "not_found": "பிளான்ட் ஆவணங்களில் இது கிடைக்கவில்லை. சீனியர் இன்ஜினியருக்கு அனுப்பட்டுமா?",
         "ask_machine": "எந்த மெஷின், எந்த எரர் கோடு வருது?",
@@ -251,19 +251,67 @@ def _steps(text: str, k: int = 3) -> str:
     return "; ".join(_clip(st.replace("**", ""), 90) for st in key[:k])
 
 
-def _best_line(text: str, query_tokens: set[str], codes: list[str]) -> str:
+_SKIP_LINE = ("machine:", "reported:", "time to fix", "parts used", "ticket #", "applies to")
+
+
+def _best_line(text: str, query_tokens: set[str], codes: list[str], need_code: bool = False) -> str:
+    """The line of a passage that best matches the question (codes count most)."""
+    keys = {code_key(c) for c in codes}
     best, score = "", -1.0
     for raw in text.splitlines():
         ln = raw.strip()
+        low = ln.lower()
         if len(ln) < 12 or ln.startswith(("#", "|---", "| ---")) or set(ln) <= {"|", "-", " "}:
             continue
+        if low.startswith(_SKIP_LINE):
+            continue
         toks = set(tokenize(ln))
-        s = float(len(toks & query_tokens) + sum(3 for c in codes if c.lower() in ln.lower()))
-        if ln.lower().startswith(("cause:", "action:")):
-            s += 1.5
+        has_code = bool(keys & toks)
+        if need_code and not has_code:
+            continue
+        s = float(len(toks & query_tokens) + (3 if has_code else 0))
         if s > score:
             best, score = ln, s
-    return _clip(best.replace("|", " ").replace("**", ""), 170)
+    return _clip(best.replace("|", " ").replace("**", ""), 140)
+
+
+def _ticket_line(text: str) -> str:
+    """Cause and fix of a past ticket, short."""
+    fields = {}
+    for ln in text.splitlines():
+        key, _, val = ln.partition(":")
+        if key.strip().lower() in ("cause", "action") and val.strip():
+            fields[key.strip().lower()] = val.strip()
+    if not fields:
+        return ""
+    cause = _clip(fields.get("cause", ""), 90)
+    action = _clip(fields.get("action", ""), 100)
+    return f"{cause} → {action}" if cause and action else cause or action
+
+
+def _other_code_only(text: str, code: str | None) -> bool:
+    """True if the passage names fault codes but not this one."""
+    if not code:
+        return False
+    found = {code_key(c) for c in find_codes(text) if not c.startswith(("SP-", "SOP-"))}
+    found -= {code_key(c) for c in find_codes(text) if re.match(r"^(P|L|AC|CV|HP|IM)-", c)}
+    return bool(found) and code_key(code) not in found and code_key(code) not in set(tokenize(text))
+
+
+def _step_count(text: str) -> int:
+    return len(re.findall(r"^\s*\d+[.)]\s+", text, flags=re.M))
+
+
+def _resolve_code(text: str, passages: list[dict[str, Any]]) -> str | None:
+    """A bare number ("alarm 2045") matched to a code seen in the results ("AL-2045")."""
+    numbers = set(re.findall(r"\b\d{2,5}\b", normalise(text)))
+    if not numbers:
+        return None
+    for p in passages:
+        for c in find_codes(p.get("text", "")):
+            if c.split("-")[-1] in numbers and not c.startswith(("SP-", "P-", "L-", "SOP-")):
+                return c
+    return None
 
 
 @dataclass
@@ -354,32 +402,50 @@ class ScriptedBrain:
         machine_codes = [c for c in codes if c != st.machine_id]
         if machine_codes:
             st.code = machine_codes[0]
+        passages = res["passages"]
+        if not machine_codes:
+            st.code = _resolve_code(text, passages) or st.code
         q_tokens = set(tokenize(text + " " + query_en))
+        code_list = [st.code] if st.code else []
         out: list[str] = []
-        used: set[str] = set()
-        for p in res["passages"]:
-            if p["safety"] and "safety" not in used:
-                out.append(self.t("safety", s=_steps(p["text"])) + f" ({p['cite']})")
-                used.add("safety")
+        safety = [p for p in passages if p["safety"]]
+        if safety:
+            p = max(safety, key=lambda p: (_step_count(p["text"]), -passages.index(p)))
+            out.append(self.t("safety", s=_steps(p["text"])) + f" ({p['cite']})")
+        # Spoken reply stays short: safety, code meaning, past case and ONE team tip (the
+        # better-ranked of chat and wiki). Every source is still shown as a citation chip.
+        team = next(
+            (
+                p
+                for p in passages
+                if p["type"] in ("chat", "wiki")
+                and not p["safety"]
+                and not (code_list and _other_code_only(p["text"], st.code))
+            ),
+            None,
+        )
         for kind, key in (
             ("manual", "meaning"),
             ("ticket", "history"),
             ("chat", "tip"),
             ("wiki", "wiki"),
         ):
-            for p in res["passages"]:
-                if p["type"] == kind and not p["safety"] and kind not in used:
-                    line = _best_line(p["text"], q_tokens, [st.code] if st.code else [])
-                    if line:
-                        if key == "meaning":
-                            out.append(
-                                self.t("meaning", code=st.code or p["cite"], s=line)
-                                + f" ({p['cite']})"
-                            )
-                        else:
-                            out.append(self.t(key, cite=p["cite"], s=line))
-                        used.add(kind)
-                    break
+            if kind in ("chat", "wiki"):
+                p = team if team is not None and team["type"] == kind else None
+            else:
+                p = next((p for p in passages if p["type"] == kind and not p["safety"]), None)
+            if p is None:
+                continue
+            if kind == "ticket":
+                line = _ticket_line(p["text"])
+            else:
+                line = _best_line(p["text"], q_tokens, code_list, need_code=kind == "manual")
+            if not line:
+                continue
+            if key == "meaning":
+                out.append(self.t("meaning", code=st.code or p["cite"], s=line) + f" ({p['cite']})")
+            else:
+                out.append(self.t(key, cite=p["cite"], s=line))
         if st.machine_id:
             st.offer = "spares"
             out.append(self.t("offer_spares"))
@@ -557,8 +623,19 @@ class ScriptedBrain:
 
     # --------------------------------------------------------------- notices
     def notice(self, message: dict[str, Any]) -> list[str]:
-        """Supervisor decisions pushed into the session."""
-        if message.get("type") != "approval_decided":
+        """Events pushed into the session: supervisor decisions, card Undo, machine picked."""
+        kind = message.get("type")
+        if kind == "machine":
+            self.state.machine_id = message.get("machine_id") or self.state.machine_id
+            return []
+        if kind == "undo_done":
+            res = message.get("result") or {}
+            if not res.get("ok", True):
+                return [self.t("error", what=res.get("error", ""))]
+            if message.get("action_id") in (self.state.pending_action, self.state.last_action):
+                self.state.pending_action = None
+            return [self.t("undone", what=res.get("message", ""))]
+        if kind != "approval_decided":
             return []
         ap = message.get("approval") or {}
         by = ap.get("decided_by") or "Supervisor"

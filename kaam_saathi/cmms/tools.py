@@ -332,6 +332,7 @@ class AgentTools:
             self._refuse_duplicate_pending(checked.payload)
         now = self.clock()
         replaced: list[str] = []
+        replaced_cards: list[dict[str, Any]] = []
         with self.db.session() as s:
             pending = s.scalars(
                 select(m.ProposedAction).where(
@@ -343,6 +344,7 @@ class AgentTools:
             for p in pending:
                 p.status = "superseded"
                 replaced.append(p.id)
+                replaced_cards.append(self.card(p))
             action = m.ProposedAction(
                 id=self._unique_id(s),
                 session_id=session_id,
@@ -359,6 +361,8 @@ class AgentTools:
             s.flush()
             card = self.card(action)
         self.record(session_id, "action_proposed", {"action_id": card["id"], "kind": kind})
+        for old in replaced_cards:
+            self.publish(session_id, {"type": "action", "action": old})
         self.publish(session_id, {"type": "action", "action": card})
         out: dict[str, Any] = {
             "action_id": card["id"],
