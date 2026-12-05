@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Fix card · {{ fix.entry.en.title }}{% endblock %}
+{% block body_class %}page-card{% endblock %}
+{% block content %}
+{% set e = fix.entry %}
+<article class="fix-card" data-testid="fix-card">
+  {% if fix.status != "approved" %}<p class="card-draft" role="status">{{ "Draft: not reviewed yet" if fix.status == "pending" else "Rejected: not part of the knowledge base" }}</p>{% endif %}
+  <p class="card-kicker">Kaam-Saathi fix card · {{ e.machine_id or "machine not set" }}{% if e.fault_code %} · {{ e.fault_code }}{% endif %}</p>
+  <h1>{{ e.en.title }}</h1>
+  <p class="card-meta">{{ fix.label }} · {{ fix.language_name }}{% if fix.reviewed_by and fix.status == "approved" %} · approved by {{ fix.reviewed_by }}{% endif %}</p>
+  {% macro side(s, lang) %}
+  <section class="card-side" lang="{{ lang }}">
+    <div class="card-safety"><h2>Safety first</h2><ul>{% for x in (s.safety or ["Lock out and tag out the machine as per its lock-out SOP before starting work."]) %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    {% if s.symptoms %}<p><strong>Symptoms:</strong> {{ s.symptoms }}</p>{% endif %}
+    {% if s.cause %}<p><strong>Cause:</strong> {{ s.cause }}</p>{% endif %}
+    {% if s.steps %}<h2>Steps</h2><ol>{% for x in s.steps %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
+  </section>
+  {% endmacro %}
+  {{ side(e.en, "en") }}
+  {% if e.parts %}<p><strong>Parts:</strong> {{ e.parts | join(", ") }}</p>{% endif %}
+  {% if fix.language != "en" %}
+  <h2 class="card-lang">{{ fix.language_name }}: {{ e.local.title }}</h2>
+  {{ side(e.local, fix.language.split("-")[0]) }}
+  {% endif %}
+  <div class="card-actions no-print">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print or save as PDF</button>
+    {% if fix.status == "approved" %}<a class="btn" href="{{ fix.pdf_url }}" data-testid="card-pdf">Download PDF</a>
+    <a class="btn" data-testid="card-whatsapp" href="https://wa.me/?text={{ (e.en.title ~ ' - fix card: ')|urlencode }}" id="wa-share" target="_blank" rel="noopener">Share on WhatsApp</a>{% endif %}
+  </div>
+</article>
+<script>
+  const wa = document.getElementById("wa-share");
+  if (wa) wa.href += encodeURIComponent(location.href);
+</script>
+{% endblock %}

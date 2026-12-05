@@ -149,6 +149,82 @@ async function loadApprovals() {
   setCount("#c-approvals", list.length);
 }
 
+// ------------------------------------------------------------------ captured fixes (K10)
+function sideView(title, side, lang) {
+  return el("div", { class: "entry-side", lang },
+    el("h3", { text: title }),
+    side.safety.length ? el("p", { class: "entry-safety", text: `Safety: ${side.safety.join(" ")}` }) : null,
+    side.symptoms ? el("p", { text: `Symptoms: ${side.symptoms}` }) : null,
+    side.cause ? el("p", { text: `Cause: ${side.cause}` }) : null,
+    side.steps.length ? el("ol", {}, ...side.steps.map((x) => el("li", { text: x }))) : null);
+}
+
+function captureCard(c) {
+  const e = c.entry;
+  const machine = el("select", { "aria-label": `Machine for capture ${c.id}`, "data-testid": "capture-machine" },
+    el("option", { value: "", text: "Choose machine" }),
+    ...MACHINES.map((m) => el("option", { value: m.id, text: m.id, selected: m.id === e.machine_id })));
+  const title = el("input", { type: "text", maxlength: 200, value: e.en.title, "aria-label": `English title for capture ${c.id}` });
+  const steps = el("textarea", { rows: 4, maxlength: 4000, "aria-label": `English steps for capture ${c.id}, one per line` });
+  steps.value = e.en.steps.join("\n");
+  const note = el("textarea", { rows: 2, maxlength: 500, placeholder: "Note to the technician (required to reject)", "aria-label": `Note for capture ${c.id}` });
+  const decide = async (approve, btns) => {
+    if (!approve && !note.value.trim()) {
+      note.focus();
+      toast("Give a reason to reject.", "warn");
+      return;
+    }
+    const entry = { ...e, machine_id: machine.value, en: { ...e.en, title: title.value.trim(), steps: steps.value.split("\n").map((x) => x.trim()).filter(Boolean) } };
+    btns.forEach((b) => (b.disabled = true));
+    try {
+      const res = await fetch(`/api/captures/${c.id}/decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approve, reviewed_by: supervisorInput.value.trim() || "Shift supervisor", note: note.value.trim(), entry }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : res.status);
+      toast(approve ? `Captured fix #${c.id} approved: it is searchable now.` : `Captured fix #${c.id} rejected.`, approve ? "ok" : "warn");
+      refresh("captures");
+    } catch (err) {
+      toast(`Decision failed: ${err.message}`, "error");
+      btns.forEach((b) => (b.disabled = false));
+    }
+  };
+  const ok = el("button", { type: "button", class: "btn btn-ok", "data-testid": "capture-approve", text: "Approve and publish" });
+  const bad = el("button", { type: "button", class: "btn btn-bad", "data-testid": "capture-reject", text: "Reject" });
+  ok.addEventListener("click", () => decide(true, [ok, bad]));
+  bad.addEventListener("click", () => decide(false, [ok, bad]));
+  const cols = el("div", { class: "entry-cols" }, sideView("English", e.en, "en"));
+  if (c.language !== "en") cols.append(sideView(c.language_name, e.local, c.language.split("-")[0]));
+  return el("article", { class: "capture-review", "data-id": c.id, "data-testid": "capture-review" },
+    el("header", {}, el("span", { text: `#${c.id} ${e.machine_id || ""} ${e.fault_code || ""} · ${c.speaker_role}, ${c.language_name}` }), el("span", { class: "when", text: fmtTime(c.created_at) })),
+    c.warnings.length ? el("ul", { class: "warn-list" }, ...c.warnings.map((w) => el("li", { text: w }))) : null,
+    cols,
+    el("details", {}, el("summary", { text: "Edit before approving" }),
+      el("label", { class: "field" }, el("span", { text: "Machine" }), machine),
+      el("label", { class: "field" }, el("span", { text: "English title" }), title),
+      el("label", { class: "field" }, el("span", { text: "English steps, one per line" }), steps)),
+    note,
+    el("div", { class: "action-buttons" }, ok, bad));
+}
+
+let MACHINES = [];
+async function loadCaptures() {
+  if (!MACHINES.length) MACHINES = await getJSON("/api/machines").catch(() => []);
+  const list = await getJSON("/api/captures");
+  const pendingList = list.filter((c) => c.status === "pending");
+  const box = $("#captures");
+  const keep = new Set(pendingList.map((c) => String(c.id)));
+  for (const card of [...box.querySelectorAll(".capture-review")]) if (!keep.has(card.dataset.id)) card.remove();
+  for (const c of pendingList) if (!box.querySelector(`.capture-review[data-id="${c.id}"]`)) box.append(captureCard(c));
+  box.querySelector(".empty-note")?.toggleAttribute("hidden", pendingList.length > 0);
+  setCount("#c-captures", pendingList.length);
+  const done = $("#captures-done");
+  done.replaceChildren(...list.filter((c) => c.status === "approved").slice(0, 5).map((c) =>
+    el("li", {}, el("a", { href: c.card_url, "data-testid": "capture-card-link", text: `Fix card #${c.id}: ${c.entry.en.title}` }))));
+}
+
 // ------------------------------------------------------------------ escalations
 async function loadEscalations() {
   const list = await getJSON("/api/escalations");
@@ -224,6 +300,7 @@ const loaders = {
   metrics: loadMetrics,
   approvals: loadApprovals,
   escalations: loadEscalations,
+  captures: loadCaptures,
   live: loadLive,
   workOrders: loadWorkOrders,
   faults: loadFaults,
@@ -271,6 +348,10 @@ function feedLine(msg) {
       return ["action", `Work order WO-${msg.work_order_id} changed`];
     case "fault":
       return ["action", `Fault #${msg.fault_id} logged`];
+    case "capture":
+      return ["approval", `Captured fix #${msg.capture.id} from a ${msg.capture.speaker_role} waits for review`];
+    case "capture_decided":
+      return ["approval", `Captured fix #${msg.capture.id} ${msg.capture.status} by ${msg.capture.reviewed_by}`];
     default:
       return null;
   }
@@ -288,6 +369,8 @@ const REFRESH = {
   work_order: ["workOrders"],
   photo_attached: ["workOrders"],
   fault: ["faults", "metrics"],
+  capture: ["captures"],
+  capture_decided: ["captures"],
 };
 
 function onMessage(msg) {

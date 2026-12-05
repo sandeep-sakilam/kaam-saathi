@@ -1090,6 +1090,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "fpdf2" },
     { name = "google-genai" },
     { name = "httpx" },
     { name = "jinja2" },
@@ -1115,7 +1116,6 @@ vertex = [
 [package.dev-dependencies]
 dev = [
     { name = "axe-playwright-python" },
-    { name = "fpdf2" },
     { name = "mypy" },
     { name = "playwright" },
     { name = "pytest" },
@@ -1126,6 +1126,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
+    { name = "fpdf2", specifier = ">=2.7" },
     { name = "google-adk", marker = "extra == 'agent'", specifier = ">=1.10" },
     { name = "google-cloud-discoveryengine", marker = "extra == 'vertex'", specifier = ">=0.13" },
     { name = "google-genai", specifier = ">=1.30" },
@@ -1146,7 +1147,6 @@ provides-extras = ["vertex", "agent"]
 [package.metadata.requires-dev]
 dev = [
     { name = "axe-playwright-python", specifier = ">=0.1.10" },
-    { name = "fpdf2", specifier = ">=2.7" },
     { name = "mypy", specifier = ">=1.11" },
     { name = "playwright", specifier = ">=1.47" },
     { name = "pytest", specifier = ">=8.3" },
