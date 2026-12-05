@@ -8,6 +8,7 @@ relevant is found, `found` is False and the agent must say so and offer escalati
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -338,7 +339,7 @@ class KnowledgeService:
             machine = self.infer_machine(machine)
         q = SearchQuery(query=query, query_en=query_en, machine_id=machine, k=k)
         r = self.retriever(retriever)
-        hits = r.search(q, limit=40)
+        hits = self._boost_referenced_tickets(r.search(q, limit=40))
         found = self._found(hits, q)
         ordered: list[tuple[IndexedChunk, float]] = []
         if found and safety_first and machine:
@@ -381,6 +382,29 @@ class KnowledgeService:
                 "dense": max((h.signals.get("dense", 0.0) for h in hits), default=0.0),
             },
         )
+
+    @staticmethod
+    def _boost_referenced_tickets(hits: list[Hit], window: int = 10) -> list[Hit]:
+        """Tickets that other top passages point to ("see #1182") move up: the team's own
+        cross-references are strong evidence that a past ticket is the relevant one."""
+        refs: dict[str, int] = {}
+        for h in hits[:window]:  # each passage pointing at "#NNNN" counts once
+            for num in set(re.findall(r"#(\d{3,6})", h.chunk.text)):
+                if h.chunk.source_id != f"TICKET-{num}":
+                    refs[num] = refs.get(num, 0) + 1
+        if not refs:
+            return hits
+        ceiling = hits[0].score  # reorder among tickets; never outrank the best passage
+        tickets = [h for h in hits if h.chunk.source_type == "ticket"]
+        best = max((h.score for h in tickets), default=0.0)
+        for h in tickets:
+            n = refs.get(h.chunk.source_id.removeprefix("TICKET-"), 0)
+            if n:
+                n = min(n, 4)
+                lifted = max(h.score * (1.0 + 0.25 * n), best * (1.0 + 0.01 * n))
+                # just below the top passage; more cross-references rank higher
+                h.score = min(lifted, ceiling * (0.97 + 0.005 * n)) + h.score * 1e-6
+        return sorted(hits, key=lambda h: -h.score)
 
     @staticmethod
     def _diverse(

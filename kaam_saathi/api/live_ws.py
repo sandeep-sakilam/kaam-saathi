@@ -1,0 +1,128 @@
+"""WebSocket endpoint for live voice sessions (browser <-> server <-> Gemini Live / mock).
+
+Protocol. Client -> server: binary frames are PCM16 mono 16 kHz microphone audio; text
+frames are JSON: `start` {mode, machine_id}, `text` {text}, `audio_end`, `image`
+{data (base64), mime}, `interrupt`, `stop`. Server -> client: binary frames are PCM16
+reply audio at the `output_rate` announced in `ready`; JSON messages: ready, transcript,
+citations, tool_call, tool_result, action, approval_decided, interrupted, latency,
+turn_complete, mode, notice, session_end.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import binascii
+import contextlib
+import json
+import logging
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+
+from kaam_saathi.live.bridge import LiveBridge
+from kaam_saathi.services import Services
+
+log = logging.getLogger(__name__)
+router = APIRouter()
+
+MAX_IMAGE_BYTES = 6 * 1024 * 1024
+
+
+class WebSocketSink:
+    def __init__(self, ws: WebSocket) -> None:
+        self.ws = ws
+
+    async def send_json(self, message: dict[str, Any]) -> None:
+        await self.ws.send_text(json.dumps(message, ensure_ascii=False, default=str))
+
+    async def send_audio(self, pcm16: bytes, rate: int) -> None:
+        await self.ws.send_bytes(pcm16)
+
+
+def new_session_id() -> str:
+    return "S-" + uuid.uuid4().hex[:10]
+
+
+async def _reader(ws: WebSocket, bridge: LiveBridge) -> None:
+    while True:
+        msg = await ws.receive()
+        if msg["type"] == "websocket.disconnect":
+            return
+        if msg.get("bytes") is not None:
+            await bridge.on_audio(msg["bytes"])
+            continue
+        try:
+            data = json.loads(msg.get("text") or "{}")
+        except json.JSONDecodeError:
+            continue
+        kind = data.get("type")
+        if kind == "text":
+            await bridge.on_text(str(data.get("text", "")))
+        elif kind == "audio_end":
+            await bridge.on_audio_end()
+        elif kind == "interrupt":
+            await bridge.on_interrupt()
+        elif kind == "image":
+            try:
+                raw = base64.b64decode(str(data.get("data", "")), validate=True)
+            except (binascii.Error, ValueError):
+                continue
+            if len(raw) <= MAX_IMAGE_BYTES:
+                await bridge.on_image(raw, str(data.get("mime", "image/jpeg")))
+        elif kind == "stop":
+            await bridge.close("ended by user")
+            return
+        elif kind == "ping":
+            await ws.send_text(json.dumps({"type": "pong"}))
+
+
+@router.websocket("/ws/live")
+async def live_ws(ws: WebSocket) -> None:
+    services: Services = ws.app.state.services
+    await ws.accept()
+    try:
+        start = json.loads(await ws.receive_text())
+    except (WebSocketDisconnect, json.JSONDecodeError):
+        return
+    if start.get("type") != "start":
+        await ws.close(code=1003)
+        return
+    want_live = start.get("mode", "live") == "live"
+    adapter = services.live_adapter(want_live)
+    session_id = new_session_id()
+    bridge = LiveBridge(
+        services.bridge_context(),
+        adapter,
+        WebSocketSink(ws),
+        session_id,
+        channel="web",
+        limits=services.bridge_limits(),
+        machine_id=start.get("machine_id") or None,
+    )
+    try:
+        await bridge.start()
+    except Exception as exc:  # Gemini unreachable: fall back to the scripted mock
+        log.warning("live connect failed, using scripted mode: %s", exc)
+        bridge.adapter = services.mock_live()
+        await bridge.start()
+        await WebSocketSink(ws).send_json(
+            {
+                "type": "mode",
+                "mode": "scripted",
+                "message": "Gemini Live unavailable: scripted demo.",
+            }
+        )
+    reader = asyncio.create_task(_reader(ws, bridge))
+    ended = asyncio.create_task(bridge.wait())
+    try:
+        await asyncio.wait({reader, ended}, return_when=asyncio.FIRST_COMPLETED)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        await bridge.close("client closed" if reader.done() else bridge.ended or "closed")
+        for t in (reader, ended):
+            t.cancel()
+        with contextlib.suppress(Exception):
+            await ws.close()

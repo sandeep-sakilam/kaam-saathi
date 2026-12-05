@@ -16,6 +16,10 @@ from kaam_saathi.db import Database
 from kaam_saathi.gemini.text import GeminiText, MockText, TextModel
 from kaam_saathi.knowledge.embeddings import Embedder, GeminiEmbedder, MockEmbedder
 from kaam_saathi.knowledge.service import KnowledgeService
+from kaam_saathi.live import instructions
+from kaam_saathi.live.adapter import LiveAdapter
+from kaam_saathi.live.bridge import BridgeContext, BridgeLimits
+from kaam_saathi.live.mock_live import MockLiveAdapter
 from kaam_saathi.settings import Settings
 
 log = logging.getLogger(__name__)
@@ -33,6 +37,45 @@ class Services:
     tools: AgentTools
     extra: dict[str, Any] = field(default_factory=dict)
 
+    def mock_live(self) -> LiveAdapter:
+        return MockLiveAdapter(self.settings.scripted_word_delay)
+
+    def live_adapter(self, want_live: bool = True) -> LiveAdapter:
+        """Gemini Live when a key is set and live is wanted, else the scripted mock."""
+        s = self.settings
+        if want_live and s.gemini_key_set:
+            from kaam_saathi.live.gemini_live import GeminiLiveAdapter
+
+            return GeminiLiveAdapter(
+                s.gemini_api_key,
+                s.gemini_live_model,
+                voice=s.gemini_live_voice,
+                tool_behavior=s.live_tool_behavior,
+                language_code=s.live_language_code,
+            )
+        return self.mock_live()
+
+    def system_instruction(self) -> str:
+        return instructions.render(self.cmms.list_machines())
+
+    def bridge_context(self) -> BridgeContext:
+        from kaam_saathi.cmms.tools import TOOL_SPECS
+
+        return BridgeContext(
+            tools_call=self.tools.call,
+            db_session=self.db.session,
+            subscribe=self.bus.subscribe,
+            system_instruction=self.system_instruction,
+            tool_specs=TOOL_SPECS,
+            fallback_adapter=self.mock_live,
+        )
+
+    def bridge_limits(self) -> BridgeLimits:
+        return BridgeLimits(
+            max_session_s=self.settings.session_max_seconds,
+            idle_s=self.settings.session_idle_seconds,
+        )
+
     def adapters(self) -> dict[str, dict[str, str]]:
         """Which adapters are real or mock (no secrets), for /api/status."""
         s = self.settings
@@ -40,6 +83,11 @@ class Services:
             "gemini": {
                 "status": "configured" if s.gemini_key_set else "key not set",
                 "mode": s.mode,
+            },
+            "live": {
+                "adapter": "gemini-live" if s.gemini_key_set else "mock-live",
+                "model": s.gemini_live_model if s.gemini_key_set else "scripted-demo",
+                "instructions_version": instructions.version(),
             },
             "text_model": {
                 "adapter": "mock" if self.text.is_mock else "gemini",

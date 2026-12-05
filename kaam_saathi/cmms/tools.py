@@ -793,6 +793,7 @@ class AgentTools:
             "session_id": a.session_id,
             "kind": a.kind,
             "summary": a.summary,
+            "details": a.payload,
             "status": a.status,
             "needs_approval": a.needs_approval,
             "approval_reason": a.approval_reason,

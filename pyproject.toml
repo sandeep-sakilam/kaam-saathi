@@ -68,3 +68,8 @@ markers = [
     "postgres: tests that need DATABASE_URL pointing at PostgreSQL",
 ]
 addopts = "-m 'not e2e'"
+
+[tool.ruff.lint.per-file-ignores]
+# Spoken reply templates in four languages read better unwrapped.
+"kaam_saathi/live/scripted.py" = ["E501"]
+"tests/*" = ["E501"]
