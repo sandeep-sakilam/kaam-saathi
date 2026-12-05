@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Kaam-Saathi · Supervisor console{% endblock %}
+{% block body_class %}page-console{% endblock %}
+{% block content %}
+<div class="console" id="console">
+  <section class="console-head">
+    <div>
+      <h1>Supervisor console</h1>
+      <p class="sub">Approvals, escalations, work orders and agent metrics, live. <a href="/">Technician app</a></p>
+    </div>
+    <div class="console-controls">
+      <label class="field">
+        <span>Deciding as</span>
+        <input id="supervisor" type="text" maxlength="120" value="Shift supervisor" data-testid="supervisor-name" autocomplete="name">
+      </label>
+      <label class="field">
+        <span>Metrics window</span>
+        <select id="window" data-testid="metrics-window">
+          <option value="24">Last 24 hours</option>
+          <option value="168">Last 7 days</option>
+          <option value="2160">Last 90 days</option>
+        </select>
+      </label>
+      <span class="conn" id="feed-state" data-state="connecting" data-testid="feed-state">Connecting…</span>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Metrics" data-testid="metrics">
+    <article class="tile"><h2>Median latency</h2><p class="tile-value" id="m-median" data-testid="metric-median">–</p><p class="tile-sub" id="m-median-sub">end of speech to first reply</p></article>
+    <article class="tile"><h2>P90 latency</h2><p class="tile-value" id="m-p90" data-testid="metric-p90">–</p><p class="tile-sub" id="m-p90-sub">90% of replies faster</p></article>
+    <article class="tile"><h2>Actions completed</h2><p class="tile-value" id="m-actions" data-testid="metric-actions">–</p><p class="tile-sub" id="m-actions-sub"></p></article>
+    <article class="tile"><h2>Approvals pending</h2><p class="tile-value" id="m-approvals" data-testid="metric-approvals">–</p><p class="tile-sub" id="m-approvals-sub"></p></article>
+    <article class="tile"><h2>Undo used</h2><p class="tile-value" id="m-undo" data-testid="metric-undo">–</p><p class="tile-sub" id="m-undo-sub">actions taken back</p></article>
+    <article class="tile"><h2>Sessions today</h2><p class="tile-value" id="m-sessions" data-testid="metric-sessions">–</p><p class="tile-sub" id="m-sessions-sub"></p></article>
+  </section>
+
+  <div class="console-grid">
+    <section class="panel panel-approvals" aria-labelledby="h-approvals">
+      <h2 id="h-approvals">Approval queue <span class="count" id="c-approvals">0</span></h2>
+      <p class="panel-note">Parts over ₹{{ "{:,}".format(policy.approval_part_value_rupees) }}, safety-critical work and line stops over {{ policy.approval_line_stop_minutes }} minutes need your decision. The technician's agent says the result out loud.</p>
+      <div id="approvals" class="stack" data-testid="approval-queue"><p class="empty-note">No approvals waiting.</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-escalations">
+      <h2 id="h-escalations">Escalations <span class="count" id="c-escalations">0</span></h2>
+      <div id="escalations" class="stack" data-testid="escalations"><p class="empty-note">No open escalations.</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-live">
+      <h2 id="h-live">Live sessions <span class="count" id="c-live">0</span></h2>
+      <div id="live" class="stack" data-testid="live-sessions"><p class="empty-note">Nobody is talking to the agent right now.</p></div>
+    </section>
+
+    <section class="panel panel-feed" aria-labelledby="h-feed">
+      <h2 id="h-feed">Activity</h2>
+      <ol id="feed" class="feed" data-testid="activity-feed" aria-live="polite"></ol>
+    </section>
+
+    <section class="panel" aria-labelledby="h-top">
+      <h2 id="h-top">Top faults <span class="panel-hint">all time</span></h2>
+      <ol id="top-faults" class="ranked" data-testid="top-faults"></ol>
+      <h2 id="h-langs">Languages seen <span class="panel-hint" id="langs-window">last 24 hours</span></h2>
+      <ul id="languages" class="lang-list" data-testid="languages"></ul>
+    </section>
+
+    <section class="panel panel-wide" aria-labelledby="h-wo">
+      <h2 id="h-wo">Open work orders <span class="count" id="c-wo">0</span></h2>
+      <div class="table-wrap">
+        <table class="table" data-testid="work-orders">
+          <thead><tr><th scope="col">Work order</th><th scope="col">Machine</th><th scope="col">Fault</th><th scope="col">Title</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead>
+          <tbody id="wo-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel panel-wide" aria-labelledby="h-faults">
+      <h2 id="h-faults">Recent faults</h2>
+      <div class="table-wrap">
+        <table class="table" data-testid="faults">
+          <thead><tr><th scope="col">Machine</th><th scope="col">Code</th><th scope="col">Symptoms</th><th scope="col">When</th></tr></thead>
+          <tbody id="fault-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="/static/js/console.js?v={{ short_sha }}"></script>
+{% endblock %}

@@ -1,6 +1,13 @@
 # Progress
 
-**Current:** K06 merged; next item K07 (Supervisor console).
+**Current:** K07 merged; next item K08 (Public-link safety, build identity and observability).
+
+## Priority and deadline (owner update, 5 Dec 2026)
+
+- Submission closes **6 Dec 2026, 11:59 PM IST**; a finished, deployable `main` is needed by **6 Dec 2026, 12:00 PM IST** (deploy, video, submit).
+- Remaining work order: K08 → K12 → K17 → K18 → K09 → K14 → K16 → K19, then K10, K11, K13, K15 only if time remains. (K06 and K07 are merged; K07 was already complete on its branch when the order changed.)
+- Items not reached are not mentioned in the deck or texts.
+- K14 targets real Gemini Enterprise registration (app "Kaam-Saathi Desk", location global, project gen-lang-client-0059985826). Sandeep runs the deploy and registration scripts. Until he confirms it works, texts say "built with ADK, deployed on Vertex AI Agent Engine, ready to register in Gemini Enterprise".
 
 ## Backlog
 
@@ -10,7 +17,7 @@
 - [x] K04 CMMS tools and business rules (feat/k04-cmms-tools)
 - [x] K05 Gemini Live bridge (feat/k05-live-bridge)
 - [x] K06 Technician app (feat/k06-technician-app)
-- [ ] K07 Supervisor console (feat/k07-supervisor-console)
+- [x] K07 Supervisor console (feat/k07-supervisor-console)
 - [ ] K08 Public-link safety, build identity and observability (feat/k08-guards-observability)
 - [ ] K09 Multimodal (feat/k09-multimodal)
 - [ ] K10 Knowledge capture (feat/k10-knowledge-capture)

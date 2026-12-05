@@ -81,6 +81,9 @@ class BridgeContext:
     tool_specs: list[dict[str, Any]]
     fallback_adapter: Callable[[], LiveAdapter]
     on_end: Callable[[str, dict[str, Any]], Awaitable[None]] | None = None
+    # Console feed: publish(topic, message); active-session registry shared with the app.
+    publish: Callable[[str, dict[str, Any]], Any] | None = None
+    active: dict[str, dict[str, Any]] = field(default_factory=dict)
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -149,6 +152,25 @@ class LiveBridge:
                 },
             }
         )
+        self.ctx.active[self.session_id] = self.info()
+        self._console({"type": "session_start", "session": self.info()})
+
+    def info(self) -> dict[str, Any]:
+        """What the console shows for a live session."""
+        return {
+            "id": self.session_id,
+            "channel": self.channel,
+            "mode": self.mode,
+            "machine_id": self.machine_id,
+            "languages": sorted(set(self.languages)),
+            "turns": len(self.latencies),
+            "started_s_ago": round(time.monotonic() - self.started),
+        }
+
+    def _console(self, message: dict[str, Any]) -> None:
+        if self.ctx.publish is not None:
+            with contextlib.suppress(Exception):
+                self.ctx.publish("console", message)
 
     async def _connect(self) -> None:
         instruction = self.ctx.system_instruction()
@@ -186,6 +208,8 @@ class LiveBridge:
                 rec.end_reason = reason[:60]
                 rec.languages_seen = sorted(set(rec.languages_seen or []) | set(self.languages))
             s.add(m.Event(session_id=self.session_id, kind="session_end", detail=summary))
+        self.ctx.active.pop(self.session_id, None)
+        self._console({"type": "session_end", "session_id": self.session_id, "summary": summary})
         if self.ctx.on_end is not None:
             with contextlib.suppress(Exception):
                 await self.ctx.on_end(self.session_id, summary)
@@ -479,6 +503,18 @@ class LiveBridge:
                  "language": t.language, "interrupted": interrupted, "channel": self.channel},
                 latency,
             )  # fmt: skip
+            if self.session_id in self.ctx.active:
+                self.ctx.active[self.session_id] = self.info()
+            self._console(
+                {
+                    "type": "turn",
+                    "session_id": self.session_id,
+                    "latency_ms": round(latency),
+                    "language": t.language,
+                    "user": t.user_text.strip()[:160],
+                    "interrupted": interrupted,
+                }
+            )
         self.turn = TurnStats()
         return out
 

@@ -400,7 +400,10 @@ function handle(msg) {
       break;
     }
     case "escalation":
-      systemNote(`Sent to the senior engineer queue (#${msg.escalation.id}). They will call back.`);
+      if (msg.escalation.status === "acknowledged") {
+        systemNote(`A senior engineer acknowledged your request #${msg.escalation.id}. They will call you.`);
+        toast("Senior engineer is on it.", "ok");
+      } else systemNote(`Sent to the senior engineer queue (#${msg.escalation.id}). They will call back.`);
       break;
     case "interrupted":
       player.stop();

@@ -36,6 +36,8 @@ class Services:
     cmms: Cmms
     tools: AgentTools
     extra: dict[str, Any] = field(default_factory=dict)
+    # Live sessions open right now (id -> info), kept by the bridges; read by the console.
+    active_sessions: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     def mock_live(self) -> LiveAdapter:
         return MockLiveAdapter(self.settings.scripted_word_delay)
@@ -68,6 +70,8 @@ class Services:
             system_instruction=self.system_instruction,
             tool_specs=TOOL_SPECS,
             fallback_adapter=self.mock_live,
+            publish=self.bus.publish,
+            active=self.active_sessions,
         )
 
     def bridge_limits(self) -> BridgeLimits:
