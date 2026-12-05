@@ -201,6 +201,21 @@ The public link can be shared with judges without running up the Gemini bill:
   - the WebSocket handshake, and one scripted voice turn over the socket.
 - **`scripts/smoke_live.py [url]`** (`make smoke-live URL=...`): one real Gemini Live session, through the deployed app or one started locally with your key. It checks for a tool call and an interruption, and prints per-turn latency.
 
+## Gemini Enterprise desk agent
+
+**Kaam-Saathi Desk** (`agent/kaam_saathi_desk/`) serves engineers and managers:
+- built with ADK, deployed on Vertex AI Agent Engine, ready to register in Gemini Enterprise;
+- the same knowledge engine and plant data as the voice agent, through six read-only tools: knowledge search, fault trends, machine history, open approvals, spares below reorder level, and recent fixes;
+- it answers questions such as "Which machines had the most E-42 faults this month and what fixed them?" with cited tickets.
+
+Commands:
+- run locally: `uv run adk web agent`;
+- test (mocked model, ADK runner): `uv run pytest tests/test_desk_agent.py`;
+- deploy: `scripts/deploy_agent_engine.py`;
+- register: `scripts/register_gemini_enterprise.sh`.
+
+Exact commands, IAM roles and the demo questions are in [docs/GEMINI_ENTERPRISE.md](docs/GEMINI_ENTERPRISE.md).
+
 ## Evaluation
 
 `make eval` runs the evaluation with mock adapters, needs no key and runs in CI. `make eval-live` runs it with real Gemini: it asks first, makes about 200 requests and logs them in `eval/CALL_LOG.md`. Both write `eval/results/*.json` and [`eval/results/REPORT.md`](eval/results/REPORT.md).
