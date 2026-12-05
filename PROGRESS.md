@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K09 merged; next item K14 (ADK agent on Vertex AI Agent Engine). Live evaluation is ready for `make eval-live` with a key.
+**Current:** K14 merged; next item K16 (Hardening). Agent Engine deployment and Gemini Enterprise registration are scripted for the owner to run (`docs/GEMINI_ENTERPRISE.md`). Live evaluation is ready for `make eval-live` with a key.
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -24,7 +24,7 @@
 - [ ] K11 Knowledge admin (feat/k11-knowledge-admin)
 - [x] K12 Production data and deployment (feat/k12-deploy)
 - [ ] K13 Vertex AI Search adapter (feat/k13-vertex-search)
-- [ ] K14 Gemini Enterprise agent (feat/k14-gemini-enterprise)
+- [x] K14 Gemini Enterprise agent (feat/k14-gemini-enterprise)
 - [ ] K15 Phone channel (feat/k15-phone-channel)
 - [ ] K16 Hardening (feat/k16-hardening)
 - [x] K17 Evaluation (feat/k17-evaluation)
