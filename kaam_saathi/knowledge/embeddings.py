@@ -91,6 +91,7 @@ class GeminiEmbedder:
         self.name = f"{model}@{dim}"
         self.uses_task_type = model.startswith(("gemini-embedding-001", "text-embedding"))
         self.calls = 0
+        self._query_cache: dict[str, np.ndarray] = {}  # repeated queries cost no request
 
     def _embed(self, texts: list[str], task_type: str | None) -> np.ndarray:
         from google.genai import types
@@ -133,9 +134,28 @@ class GeminiEmbedder:
         ]
         return np.concatenate(out, axis=0)
 
+    def _prep_query(self, text: str) -> str:
+        return text if self.uses_task_type else f"task: search result | query: {text}"
+
     def embed_query(self, text: str) -> np.ndarray:
-        prepared = text if self.uses_task_type else f"task: search result | query: {text}"
-        return self._embed([prepared], "RETRIEVAL_QUERY")[0]
+        hit = self._query_cache.get(text)
+        if hit is not None:
+            return hit
+        vec = self._embed([self._prep_query(text)], "RETRIEVAL_QUERY")[0]
+        if len(self._query_cache) >= 1024:
+            self._query_cache.pop(next(iter(self._query_cache)))
+        self._query_cache[text] = vec
+        return vec
+
+    def prime_queries(self, texts: list[str]) -> int:
+        """Embed many queries in batched requests (evaluation); returns requests made."""
+        todo = list(dict.fromkeys(t for t in texts if t and t not in self._query_cache))
+        before = self.calls
+        for i in range(0, len(todo), self.BATCH):
+            batch = todo[i : i + self.BATCH]
+            vecs = self._embed([self._prep_query(t) for t in batch], "RETRIEVAL_QUERY")
+            self._query_cache.update(zip(batch, vecs, strict=True))
+        return self.calls - before
 
 
 def to_bytes(vec: np.ndarray) -> bytes:

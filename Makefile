@@ -2,7 +2,7 @@
 UV ?= uv
 RUN := $(UV) run
 
-.PHONY: install dev check lint format format-check typecheck test test-pg e2e docker-up smoke-deploy smoke-live
+.PHONY: install dev check lint format format-check typecheck test test-pg e2e docker-up smoke-deploy smoke-live eval eval-live noise-track
 
 install:
 	$(UV) sync --all-extras
@@ -40,6 +40,16 @@ smoke-deploy:
 
 smoke-live:
 	$(RUN) python scripts/smoke_live.py $(URL)
+
+## Evaluation (K17): mock in CI; live with GEMINI_API_KEY (asks first, logs to eval/CALL_LOG.md)
+eval:
+	$(RUN) python -m kaam_saathi.evaluation
+
+eval-live:
+	$(RUN) python -m kaam_saathi.evaluation --live
+
+noise-track:
+	$(RUN) python -c "from kaam_saathi.evaluation import noise as n; n.write_wav(n.NOISE_WAV, n.factory_noise())"
 
 ## Browser end-to-end tests (Playwright + Chromium, axe accessibility checks).
 e2e:

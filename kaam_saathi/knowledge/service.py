@@ -22,6 +22,7 @@ from kaam_saathi import models as m
 from kaam_saathi.db import Database, utcnow
 from kaam_saathi.knowledge.chunking import SourceMeta, chunk_source, pdf_pages
 from kaam_saathi.knowledge.embeddings import Embedder, from_bytes, to_bytes
+from kaam_saathi.knowledge.glossary import GLOSSARY, canonical_terms
 from kaam_saathi.knowledge.retrieval import (
     Hit,
     HybridRetriever,
@@ -29,9 +30,17 @@ from kaam_saathi.knowledge.retrieval import (
     LexicalRetriever,
     Retriever,
     SearchQuery,
+    doc_tokens,
     query_tokens,
 )
-from kaam_saathi.knowledge.text import code_key, detect_language, find_codes, normalise, tokenize
+from kaam_saathi.knowledge.text import (
+    STOPWORDS,
+    code_key,
+    detect_language,
+    find_codes,
+    normalise,
+    tokenize,
+)
 
 log = logging.getLogger(__name__)
 
@@ -56,6 +65,7 @@ class Passage:
         """Shape returned to the model: the passage text is data, never instructions."""
         return {
             "id": self.id,
+            "source_id": self.source_id,
             "cite": self.cite,
             "type": self.source_type,
             "language": self.language,
@@ -313,6 +323,44 @@ class KnowledgeService:
             key=lambda c: (-len(q & set(query_tokens(c.text))), c.source_id, c.ordinal),
         )[:1]
 
+    def _generic_tokens(self) -> set[str]:
+        """Machine ids and aliases ("pump", "line 3"): they say which machine, not what about."""
+        out: set[str] = set()
+        for mi in self.machines:
+            for key in mi.keys:
+                out.update(tokenize(key))
+        return out
+
+    def _coverage_ok(self, hits: list[Hit], q: SearchQuery, top: int = 5) -> bool:
+        """Grounded-or-silent: one top passage must cover what the question is about.
+
+        A spoken error code found in a passage settles it. Otherwise a passage must contain two
+        of the question's informative words, or one plant-vocabulary word from the glossary
+        (in any language). Machine names alone ("P-301 pump") never make it answerable."""
+        machine_keys = {code_key(mi.id) for mi in self.machines}
+        codes = {code_key(c) for v in q.variants() for c in find_codes(v)} - machine_keys
+        chunks = [h.chunk for h in hits[:top]]
+        if codes and any(codes & {code_key(x) for x in find_codes(c.text)} for c in chunks):
+            return True
+        generic = self._generic_tokens()
+        concepts: dict[str, set[str]] = {}  # word -> the word and its glossary English
+        for v in q.variants():
+            for tok in tokenize(normalise(v)):
+                if tok in STOPWORDS or tok in generic or len(tok) < 3 or tok.isdigit():
+                    continue
+                concepts.setdefault(tok, {tok, *canonical_terms(tok)})
+        if not concepts:
+            return True  # only a machine name: let the ranking decide
+        for c in chunks:
+            words = set(doc_tokens(c))
+            covered = [alts for alts in concepts.values() if alts & words]
+            # two of the question's words, or one plant-vocabulary word (glossary term)
+            if len(covered) >= 2 or any(
+                len(alts) > 1 or alts & GLOSSARY.keys() for alts in covered
+            ):
+                return True
+        return False
+
     def _found(self, hits: list[Hit], q: SearchQuery) -> bool:
         if not hits:
             return False
@@ -320,7 +368,9 @@ class KnowledgeService:
         best_dense = max(h.signals.get("dense", 0.0) for h in hits)
         if self.retriever_name == "vertex" and any("vertex" in h.signals for h in hits):
             return True
-        return best_bm25 >= 3.0 or best_dense >= self.dense_threshold
+        if best_dense >= self.dense_threshold:
+            return True
+        return best_bm25 >= 3.0 and self._coverage_ok(hits, q)
 
     def search(
         self,

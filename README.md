@@ -151,3 +151,29 @@ The public link can be shared with judges without running up the Gemini bill:
   - every page, with no login wall;
   - the WebSocket handshake, and one scripted voice turn over the socket.
 - **`scripts/smoke_live.py [url]`** (`make smoke-live URL=...`): one real Gemini Live session, through the deployed app or one started locally with your key. It checks for a tool call and an interruption, and prints per-turn latency.
+
+## Evaluation
+
+`make eval` runs the evaluation with mock adapters, needs no key and runs in CI. `make eval-live` runs it with real Gemini: it asks first, makes about 200 requests and logs them in `eval/CALL_LOG.md`. Both write `eval/results/*.json` and [`eval/results/REPORT.md`](eval/results/REPORT.md).
+
+- **Code-switching set:** `eval/queries.jsonl` has 86 queries:
+  - 24 each in Hindi/Hinglish, Telugu/Tenglish and Tamil/Tanglish, plus 8 in English;
+  - native and Roman script mixed;
+  - 9 whose answer exists only in a source of another language;
+  - 6 that no source answers.
+
+  It needs native-speaker review.
+- **Cross-language retrieval:** hit@1, hit@3 and MRR per language for:
+  - BM25 with the plant glossary;
+  - BM25 with the English rewrite;
+  - hybrid (Gemini embeddings when live);
+  - Vertex AI Search, reported as not run because it is not configured.
+
+  There is also a grounded-or-silent check on the unanswerable questions.
+- **Factory noise:**
+  - a committed synthetic track, `eval/audio/factory_noise.wav` (`make noise-track` rebuilds it);
+  - speech from Gemini text-to-speech, or your recordings at `eval/audio/<query-id>.wav`;
+  - mixed at 20, 10, 5 and 0 dB SNR, then sent through Gemini Live transcription and retrieval;
+  - reports WER and hit@3 per SNR and language.
+- **15 end-to-end scenarios** through the real WebSocket bridge: diagnose, cite, spares, work order, approval, rejection, correction, undo, escalation, history, and not-found. Reports completion, correct citations and latency.
+- **Time to fix:** an estimate against a documented manual baseline. [docs/MTTR_PILOT.md](docs/MTTR_PILOT.md) explains how a pilot plant measures real MTTR.

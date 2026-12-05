@@ -73,3 +73,6 @@ addopts = "-m 'not e2e'"
 # Spoken reply templates in four languages read better unwrapped.
 "kaam_saathi/live/scripted.py" = ["E501"]
 "tests/*" = ["E501"]
+# The scenario table reads better one scenario per block.
+"kaam_saathi/evaluation/scenarios.py" = ["E501"]
+"kaam_saathi/evaluation/report.py" = ["E501"]

@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(default="", repr=False)
     gemini_text_model: str = "gemini-4-hydrogen"
     gemini_embedding_model: str = "gemini-embedding-2"
+    # Text-to-speech model, used only by the live evaluation (clean speech for the noise test).
+    gemini_tts_model: str = "gemini-3.8-flash-tts"
     embedding_dim: int = 768
 
     # CMMS: demo (database-backed mock) | rest (real system, see kaam_saathi/cmms/rest_cmms.py)
