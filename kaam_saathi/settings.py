@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     gemini_embedding_model: str = "gemini-embedding-2"
     embedding_dim: int = 768
 
+    # CMMS: demo (database-backed mock) | rest (real system, see kaam_saathi/cmms/rest_cmms.py)
+    cmms_adapter: str = "demo"
+    cmms_base_url: str = ""
+    cmms_api_token: str = Field(default="", repr=False)
+
     # Retrieval: lexical | hybrid | vertex. Empty = hybrid when a key is set, else lexical.
     retriever: str = ""
     # Minimum cosine similarity for a dense-only match to count as "relevant".

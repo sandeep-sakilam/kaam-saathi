@@ -7,6 +7,11 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any
 
+from kaam_saathi.bus import EventBus
+from kaam_saathi.cmms.db_cmms import DbCmms
+from kaam_saathi.cmms.interface import Cmms
+from kaam_saathi.cmms.rest_cmms import RestCmms
+from kaam_saathi.cmms.tools import AgentTools
 from kaam_saathi.db import Database
 from kaam_saathi.gemini.text import GeminiText, MockText, TextModel
 from kaam_saathi.knowledge.embeddings import Embedder, GeminiEmbedder, MockEmbedder
@@ -23,6 +28,9 @@ class Services:
     text: TextModel
     embedder: Embedder | None
     knowledge: KnowledgeService
+    bus: EventBus
+    cmms: Cmms
+    tools: AgentTools
     extra: dict[str, Any] = field(default_factory=dict)
 
     def adapters(self) -> dict[str, dict[str, str]]:
@@ -46,6 +54,7 @@ class Services:
                 "model": self.embedder.name if self.embedder else "",
             },
             "retriever": {"adapter": self.knowledge.retriever_name},
+            "cmms": {"adapter": self.cmms.name},
             "database": {"adapter": self.db.dialect},
         }
 
@@ -66,7 +75,23 @@ def build_services(settings: Settings, db: Database) -> Services:
     knowledge = KnowledgeService(
         db, embedder=embedder, retriever=settings.retriever_name, dense_threshold=dense_threshold
     )
-    return Services(settings=settings, db=db, text=text, embedder=embedder, knowledge=knowledge)
+    cmms: Cmms
+    if settings.cmms_adapter == "rest" and settings.cmms_base_url:
+        cmms = RestCmms(settings.cmms_base_url, settings.cmms_api_token)
+    else:
+        cmms = DbCmms(db)
+    bus = EventBus()
+    tools = AgentTools(db, cmms, knowledge, bus)
+    return Services(
+        settings=settings,
+        db=db,
+        text=text,
+        embedder=embedder,
+        knowledge=knowledge,
+        bus=bus,
+        cmms=cmms,
+        tools=tools,
+    )
 
 
 def start_indexing(services: Services, background: bool = True) -> None:
