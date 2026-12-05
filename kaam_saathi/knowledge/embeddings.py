@@ -1,0 +1,146 @@
+"""Text embeddings: Gemini (real) and a deterministic mock (tests, keyless mode).
+
+Real: `gemini-embedding-2` (multilingual). It takes no `task_type`; the task is written
+into the text (`task: search result | query: ...` for queries, `title: ... | text: ...`
+for documents), per the current Gemini docs. Vectors are L2-normalised float32.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import time
+from typing import Protocol
+
+import numpy as np
+
+from kaam_saathi.knowledge.glossary import canonical_terms
+from kaam_saathi.knowledge.text import normalise, tokenize
+
+log = logging.getLogger(__name__)
+
+
+class Embedder(Protocol):
+    name: str
+    dim: int
+
+    def embed_documents(self, texts: list[str], titles: list[str] | None = None) -> np.ndarray: ...
+
+    def embed_query(self, text: str) -> np.ndarray: ...
+
+
+def _normalise_rows(mat: np.ndarray) -> np.ndarray:
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return (mat / norms).astype(np.float32)
+
+
+class MockEmbedder:
+    """Deterministic hashed features: glossary concepts (cross-language), tokens, char trigrams.
+
+    Not semantic in general, but it maps the plant glossary across Hindi, Telugu, Tamil and
+    English, so cross-language tests behave like a multilingual model on core vocabulary.
+    """
+
+    def __init__(self, dim: int = 256) -> None:
+        self.dim = dim
+        self.name = f"mock-hash-{dim}"
+
+    def _bucket(self, feature: str) -> tuple[int, float]:
+        h = hashlib.blake2b(feature.encode("utf-8"), digest_size=8).digest()
+        idx = int.from_bytes(h[:4], "little") % self.dim
+        sign = 1.0 if h[4] & 1 else -1.0
+        return idx, sign
+
+    def _vector(self, text: str) -> np.ndarray:
+        vec = np.zeros(self.dim, dtype=np.float32)
+        for concept in canonical_terms(text):
+            idx, sign = self._bucket("c:" + concept)
+            vec[idx] += 3.0 * sign
+        for tok in tokenize(text):
+            idx, sign = self._bucket("t:" + tok)
+            vec[idx] += 1.0 * sign
+        norm = normalise(text)
+        for i in range(0, max(len(norm) - 2, 0)):
+            tri = norm[i : i + 3]
+            if tri.strip():
+                idx, sign = self._bucket("g:" + tri)
+                vec[idx] += 0.15 * sign
+        return vec
+
+    def embed_documents(self, texts: list[str], titles: list[str] | None = None) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        return _normalise_rows(np.stack([self._vector(t) for t in texts]))
+
+    def embed_query(self, text: str) -> np.ndarray:
+        return _normalise_rows(self._vector(text)[None, :])[0]
+
+
+class GeminiEmbedder:
+    """Gemini embeddings through `google-genai`, batched, with retries and backoff."""
+
+    BATCH = 50
+
+    def __init__(self, api_key: str, model: str, dim: int = 768) -> None:
+        from google import genai
+
+        self.client = genai.Client(api_key=api_key)
+        self.model = model
+        self.dim = dim
+        self.name = f"{model}@{dim}"
+        self.uses_task_type = model.startswith(("gemini-embedding-001", "text-embedding"))
+        self.calls = 0
+
+    def _embed(self, texts: list[str], task_type: str | None) -> np.ndarray:
+        from google.genai import types
+
+        config = types.EmbedContentConfig(output_dimensionality=self.dim)
+        if self.uses_task_type and task_type:
+            config.task_type = task_type
+        contents = [types.Content(parts=[types.Part.from_text(text=t)]) for t in texts]
+        delay = 1.0
+        for attempt in range(4):
+            try:
+                self.calls += 1
+                resp = self.client.models.embed_content(
+                    model=self.model,
+                    contents=contents,
+                    config=config,
+                )
+                vectors = [e.values or [] for e in resp.embeddings or []]
+                return _normalise_rows(np.asarray(vectors, dtype=np.float32))
+            except Exception as exc:  # retry transient errors, re-raise the last one
+                if attempt == 3:
+                    raise
+                log.warning("embedding call failed (%s), retrying in %.1fs", exc, delay)
+                time.sleep(delay)
+                delay *= 2
+        raise RuntimeError("unreachable")
+
+    def embed_documents(self, texts: list[str], titles: list[str] | None = None) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        titles = titles or ["none"] * len(texts)
+        prepared = (
+            texts
+            if self.uses_task_type
+            else [f"title: {ti or 'none'} | text: {t}" for ti, t in zip(titles, texts, strict=True)]
+        )
+        out = [
+            self._embed(prepared[i : i + self.BATCH], "RETRIEVAL_DOCUMENT")
+            for i in range(0, len(prepared), self.BATCH)
+        ]
+        return np.concatenate(out, axis=0)
+
+    def embed_query(self, text: str) -> np.ndarray:
+        prepared = text if self.uses_task_type else f"task: search result | query: {text}"
+        return self._embed([prepared], "RETRIEVAL_QUERY")[0]
+
+
+def to_bytes(vec: np.ndarray) -> bytes:
+    return np.asarray(vec, dtype=np.float32).tobytes()
+
+
+def from_bytes(data: bytes) -> np.ndarray:
+    return np.frombuffer(data, dtype=np.float32)

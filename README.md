@@ -29,6 +29,9 @@ Configuration is by environment variables; see [`.env.example`](.env.example). E
 | --- | --- |
 | `/` | Technician app |
 | `/health` | Liveness, version, commit SHA, mode |
+| `/api/status` | Mode, adapters in use (real or mock, no secrets), index size |
+| `/api/knowledge/search?q=…&q_en=…&machine_id=…` | Safety-first, cited search (max 6 passages) |
+| `/api/knowledge/passages/{id}?translate_to=hi` | One passage with its citation, optional translation |
 
 ## Demo plant
 
@@ -43,3 +46,12 @@ A fictional MSME, **Sri Venkateswara Precision Components, Plant 1, Hyderabad** 
 | WhatsApp team chat exports | 3 | Hinglish, Tenglish, Tanglish |
 
 The database is seeded only when empty; `POST /api/demo/reset` (the "Reset demo" button) restores the scripted state.
+
+## Knowledge engine
+
+`kaam_saathi/knowledge/` ingests Markdown, PDF (text layer; scanned PDFs through Gemini vision when a key is set), plain text and WhatsApp chat exports into chunks with section anchors and citation labels such as "Manual P-301 §4.2", "Ticket #1182", "Wiki (Telugu): Pump seals" and "Chat 12 Nov, senior technician".
+
+- **Retrievers** behind one interface: `lexical` (BM25 with code normalisation and a Hindi/Telugu/Tamil plant glossary), `hybrid` (BM25 + Gemini multilingual embeddings, reciprocal-rank fusion; the default when a key is set) and `vertex` (Vertex AI Search, K13).
+- **Cross-language:** the query is searched as spoken and as an English rewrite (`query_en`, written by Gemini in the live session), against sources in every language.
+- **Safety first:** the machine's lock-out/tag-out passage is always first.
+- **Grounded or silent:** when nothing relevant is found the result is empty, with a note telling the agent to say so and offer escalation.
