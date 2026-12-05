@@ -431,6 +431,12 @@ class LiveBridge:
             {"type": "mode", "mode": "scripted", "model": self.adapter.model,
              "message": f"{reason}: switched to scripted demo mode."}
         )  # fmt: skip
+        # Say it, in the technician's language, so nobody is left waiting in silence.
+        send_event = getattr(self.live, "send_event_notice", None)
+        if send_event is not None:
+            lang = self.languages[-1] if self.languages else None
+            with contextlib.suppress(Exception):
+                await send_event({"type": "fallback", "reason": reason, "language": lang})
 
     async def _handle(self, event: Any) -> None:
         if isinstance(event, AudioOut):

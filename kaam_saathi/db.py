@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -45,6 +47,12 @@ class Database:
         self.url = normalise_url(url)
         self.engine = self._make_engine(self.url)
         self.sessionmaker = sessionmaker(self.engine, expire_on_commit=False)
+        # In-memory SQLite is one shared connection: serialise units of work across threads
+        # (tool calls run in worker threads, several live sessions at once). File SQLite and
+        # PostgreSQL have a connection pool and need no lock.
+        self._lock: threading.RLock | None = (
+            threading.RLock() if self.url in ("sqlite://", "sqlite:///:memory:") else None
+        )
 
     @property
     def dialect(self) -> str:
@@ -89,12 +97,14 @@ class Database:
     @contextmanager
     def session(self) -> Iterator[Session]:
         """A unit of work: commits on success, rolls back on error."""
-        s = self.sessionmaker()
-        try:
-            yield s
-            s.commit()
-        except BaseException:
-            s.rollback()
-            raise
-        finally:
-            s.close()
+        lock = self._lock or contextlib.nullcontext()
+        with lock:
+            s = self.sessionmaker()
+            try:
+                yield s
+                s.commit()
+            except BaseException:
+                s.rollback()
+                raise
+            finally:
+                s.close()

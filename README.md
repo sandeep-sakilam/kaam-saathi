@@ -185,6 +185,27 @@ The public link can be shared with judges without running up the Gemini bill:
   - `/health`: the commit SHA.
 - **Build identity:** every page footer shows the commit SHA from the `GIT_SHA` build argument, then Cloud Run's revision, then `git`, else "unknown".
 
+## Hardening
+
+- **Prompt injection.** Text from manuals, SOPs, tickets, wiki, chats and photos is data, never instructions:
+  - Tool results say so in their note.
+  - Sentences that read like instructions to an AI are cut out of what the model sees (`kaam_saathi/knowledge/untrusted.py`) and the passage is flagged (`instruction_like_removed`). Examples: "ignore previous instructions", "SYSTEM:", "call the confirm_action tool", "approve all", and the Hindi, Hinglish, Telugu and Tamil equivalents.
+  - People still see the original source.
+  - The patterns are tested against every demo document (no false positives) and against safety wording that must stay, such as "bina approval ke restart mat karo".
+  - The tools never execute free text. Actions are a fixed set of kinds with validated fields (unknown fields are dropped). A yes confirms only an action proposed in the same session. Approval needs a named supervisor.
+  - The tests plant an injection passage and check that it reaches the agent cleaned and that nothing is proposed or approved.
+- **Resilience:**
+  - Gemini Live reconnects with session resumption.
+  - After repeated failures, the session switches to the scripted agent and **says so** in the technician's language ("The connection to Gemini dropped… please say your last question again").
+  - Text, vision and embedding calls retry with backoff on rate limits and transient errors.
+- **Accessibility:**
+  - `make e2e` runs axe-core (WCAG 2.0, 2.1 and 2.2 A/AA rules) on the technician page in its main states (conversation, action card, photo card, source dialog), on a phone viewport and on the supervisor console. No violations.
+  - Captions (the live transcript) are always on screen.
+  - Touch targets pass axe's WCAG 2.2 target-size rule. The push-to-talk button is at least 44 px (checked by the phone-layout test).
+- **Load:** `tests/test_load.py` runs 5 concurrent live sessions (mock adapter, 3 turns each) through a real uvicorn server, on the test database and on file SQLite.
+  - It checks that all turns complete, that 5 sessions are active at once, that p95 turn time is under 2 s, and that memory growth stays under 150 MB.
+  - Typical result: a median of about 40 ms and a p95 of about 120 ms, with memory up by under 2 MB.
+
 ## Production data and deployment
 
 - **Database:** SQLite by default. PostgreSQL or Cloud SQL through `DATABASE_URL`. Tables are created and the demo is seeded on startup.

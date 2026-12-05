@@ -41,6 +41,7 @@ from kaam_saathi.knowledge.text import (
     normalise,
     tokenize,
 )
+from kaam_saathi.knowledge.untrusted import neutralise
 
 log = logging.getLogger(__name__)
 
@@ -62,8 +63,10 @@ class Passage:
     score: float
 
     def to_tool(self) -> dict[str, Any]:
-        """Shape returned to the model: the passage text is data, never instructions."""
-        return {
+        """Shape returned to the model: the passage text is data, never instructions.
+        Instruction-like sentences are cut out (K16); people see the original source."""
+        text, removed = neutralise(self.text)
+        out: dict[str, Any] = {
             "id": self.id,
             "source_id": self.source_id,
             "cite": self.cite,
@@ -71,8 +74,11 @@ class Passage:
             "language": self.language,
             "machine_id": self.machine_id,
             "safety": self.safety,
-            "text": self.text,
+            "text": text,
         }
+        if removed:
+            out["instruction_like_removed"] = removed
+        return out
 
 
 @dataclass

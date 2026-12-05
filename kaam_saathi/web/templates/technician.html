@@ -30,7 +30,7 @@
     </div>
   </section>
 
-  <section class="convo" id="convo" aria-label="Conversation" aria-live="polite" data-testid="conversation">
+  <section class="convo" id="convo" aria-label="Conversation" aria-live="polite" tabindex="0" data-testid="conversation">
     <div class="empty" id="empty">
       <h1>Talk to Kaam-Saathi</h1>
       <p>Hold the button (or the space bar) and describe the fault in Hindi, Telugu, Tamil, English or a mix, or send a photo of the error display or nameplate. You get safety steps first, answers from the plant's manuals, SOPs, past tickets, wiki and team chats with sources, and actions in the maintenance system after you say yes.</p>
@@ -88,7 +88,7 @@
       <button class="btn btn-quiet" value="close" aria-label="Close">✕</button>
     </header>
     <p class="passage-meta" id="passage-meta"></p>
-    <blockquote class="passage-text" id="passage-text"></blockquote>
+    <blockquote class="passage-text" id="passage-text" tabindex="0"></blockquote>
     <div class="passage-translate">
       <label for="translate-to">Translate to</label>
       <select id="translate-to">
@@ -99,7 +99,7 @@
       </select>
       <button type="button" class="btn" id="translate" data-testid="translate">Translate</button>
     </div>
-    <blockquote class="passage-text passage-translation" id="passage-translation" hidden></blockquote>
+    <blockquote class="passage-text passage-translation" id="passage-translation" tabindex="0" hidden></blockquote>
   </form>
 </dialog>
 
