@@ -5,6 +5,8 @@ from __future__ import annotations
 import importlib.util
 import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -67,11 +69,18 @@ def test_deck_renders_numbers_from_data_and_hides_unmerged_items() -> None:
 
 
 @pytest.mark.e2e
-def test_deck_pdf_builds_within_limits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_deck_pdf_builds_within_limits(tmp_path: Path) -> None:
+    # A subprocess: the e2e suite runs an asyncio loop, where Playwright's sync API refuses.
     deck = _build_deck()
     html = tmp_path / "deck.html"
     html.write_text(deck.render("", ""))  # type: ignore[attr-defined]
     pdf = tmp_path / "deck.pdf"
-    slides = deck.build_pdf(html, pdf)  # type: ignore[attr-defined]
+    code = (
+        "import sys; sys.path.insert(0, 'scripts'); from pathlib import Path; import build_deck; "
+        f"print(build_deck.build_pdf(Path({str(html)!r}), Path({str(pdf)!r})))"
+    )
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True,
+                         check=True, timeout=180)  # fmt: skip
+    slides = int(out.stdout.strip().splitlines()[-1])
     assert pdf.stat().st_size <= 5 * 1024 * 1024
     assert deck.pdf_pages(pdf) == slides <= 20  # type: ignore[attr-defined]
