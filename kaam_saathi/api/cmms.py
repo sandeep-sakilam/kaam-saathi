@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 
 from kaam_saathi import models as m
@@ -95,6 +95,12 @@ class Decision(BaseModel):
     approve: bool
     decided_by: str = Field(default="Shift supervisor", max_length=120)
     note: str = Field(default="", max_length=500)
+
+    @model_validator(mode="after")
+    def reason_for_rejection(self) -> Decision:
+        if not self.approve and not self.note.strip():
+            raise ValueError("A rejection needs a reason (note).")
+        return self
 
 
 @router.post("/approvals/{approval_id}/decision")

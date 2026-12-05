@@ -14,11 +14,13 @@ from fastapi.templating import Jinja2Templates
 
 from kaam_saathi import __version__
 from kaam_saathi.api import cmms as cmms_api
+from kaam_saathi.api import console as console_api
 from kaam_saathi.api import knowledge as knowledge_api
 from kaam_saathi.api import live_ws
 from kaam_saathi.api import plant as plant_api
 from kaam_saathi.buildinfo import git_sha, short_sha
 from kaam_saathi.db import Database
+from kaam_saathi.demo.plant import POLICY
 from kaam_saathi.demo.seed import seed_if_empty
 from kaam_saathi.services import build_services, start_indexing
 from kaam_saathi.settings import Settings, get_settings
@@ -36,7 +38,7 @@ def page_context(request: Request, settings: Settings, **extra: Any) -> dict[str
         "short_sha": short_sha(),
         "version": __version__,
         "live_model": settings.gemini_live_model if settings.gemini_key_set else "scripted-demo",
-        "console_url": None,  # the supervisor console arrives in K07
+        "console_url": "/console",
         **extra,
     }
 
@@ -62,6 +64,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     app.include_router(knowledge_api.router)
     app.include_router(cmms_api.router)
     app.include_router(live_ws.router)
+    app.include_router(console_api.router)
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
 
     @app.get("/health")
@@ -85,6 +88,12 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     def technician(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
             request, "technician.html", page_context(request, settings)
+        )
+
+    @app.get("/console", response_class=HTMLResponse)
+    def console(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request, "console.html", page_context(request, settings, policy=vars(POLICY))
         )
 
     return app

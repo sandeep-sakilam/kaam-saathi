@@ -365,8 +365,12 @@ def test_approval_api(client: TestClient) -> None:
     assert pending and pending[0]["action_id"] == p["action_id"]
     res = client.post(f"/api/approvals/{pending[0]['id']}/decision", json={"approve": True})
     assert res.status_code == 200 and res.json()["approval"]["status"] == "approved"
-    again = client.post(f"/api/approvals/{pending[0]['id']}/decision", json={"approve": False})
+    again = client.post(
+        f"/api/approvals/{pending[0]['id']}/decision", json={"approve": False, "note": "late"}
+    )
     assert again.status_code == 409
+    no_reason = client.post(f"/api/approvals/{pending[0]['id']}/decision", json={"approve": False})
+    assert no_reason.status_code == 422
     wos = client.get("/api/work-orders").json()
     assert any(w["machine_id"] == "P-301" and w["fault_code"] == "E-42" for w in wos)
     cards = client.get("/api/actions", params={"session_id": "api-session"}).json()

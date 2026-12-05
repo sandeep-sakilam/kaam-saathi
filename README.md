@@ -30,6 +30,7 @@ Configuration is by environment variables; see [`.env.example`](.env.example). E
 | Endpoint | Purpose |
 | --- | --- |
 | `/` | Technician app |
+| `/console` | Supervisor console |
 | `/health` | Liveness, version, commit SHA, mode |
 | `/api/status` | Mode, adapters in use (real or mock, no secrets), index size |
 | `/api/knowledge/search?q=…&q_en=…&machine_id=…` | Safety-first, cited search (max 6 passages) |
@@ -38,6 +39,8 @@ Configuration is by environment variables; see [`.env.example`](.env.example). E
 | `/api/actions?session_id=…` | Action cards of one session |
 | `/api/approvals`, `POST /api/approvals/{id}/decision` | Approval queue and supervisor decision |
 | `/ws/live` (WebSocket) | Live voice session (protocol below) |
+| `/api/console/stream` (SSE) | Live feed for the console: sessions, turns, actions, approvals, escalations |
+| `/api/metrics/summary?hours=24`, `/api/sessions/active` | Console metrics and open sessions |
 
 ## Demo plant
 
@@ -98,4 +101,19 @@ WebSocket protocol. The client sends binary frames of mic audio, plus JSON messa
 - **Scripted demo mode** (no key, or chosen with the "Scripted demo" switch when a key is set): example phrases in Hindi, Telugu, Tamil and English, quick replies, typed input, browser speech recognition and speech synthesis. It uses the same tools and cards.
 
 Browser tests: `make e2e` (Playwright + Chromium) covers the E-42 scenario with approval, rejection and undo, the correction, an interruption, Reset demo and the phone layout.
+
+## Supervisor console
+
+`/console` (no login; demo data) updates live over Server-Sent Events:
+
+- **Approval queue:** each request shows the action, why it needs approval (part over ₹5,000, safety-critical code, line stop over 30 minutes) and its session. **Approve**, or **Reject with a reason**, which is required. The decision is executed by the backend, pushed to the technician's card, and spoken by the agent, note included.
+- **Escalations** with Acknowledge (the technician is told), **live sessions**, an **activity feed** (sessions, each turn with its latency and language, actions, approvals), **open work orders** and **recent faults**.
+- **Metrics** for the last 24 hours, 7 days or 90 days:
+  - median and p90 latency (end of speech to first reply), plus tool time;
+  - actions completed and proposed;
+  - approvals pending, approved and rejected;
+  - undo count;
+  - sessions today and live now, and interruptions;
+  - languages seen;
+  - top faults.
 
