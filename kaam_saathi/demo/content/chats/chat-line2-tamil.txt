@@ -1,0 +1,34 @@
+15/09/26, 8:00 am - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+15/09/26, 8:01 am - Murugan K created group "Line 2 Team"
+15/09/26, 10:35 am - Suresh Yadav: Murugan bhai CV-5 phir E1, belt right side ja raha hai. Teen baar ho gaya aaj
+15/09/26, 10:38 am - Murugan K: Varen. Tail pulley la direct ah bolt thiruppa vendam, first idlers ellam kaila suthi paaru. Oru idler suthalana adhu dhaan belt ah izhukkum
+15/09/26, 10:52 am - Suresh Yadav: haan bhai, do idler jam hain, ghoom nahi rahe
+15/09/26, 10:53 am - Suresh Yadav: IMG-20260915-WA0004.jpg (file attached)
+Photo: two CV-5 return idler rollers with rust marks at the bearing end, belt edge rubbing on the frame
+15/09/26, 10:55 am - Murugan K: Seri, SP-4003 Store D rack D1 la irukku. Rendu edu. LOTO pottutu maathalam
+15/09/26, 12:28 pm - Murugan K: CV-5 ok. Idlers maathiyachu, tracking wiki la irukkira maadhiri tail pulley adjust panninom. 1 hour ottinom, E1 varala. Ticket #1199
+15/09/26, 12:30 pm - Anitha Rao: Thanks Murugan 👍
+22/09/26, 9:10 am - Murugan K: Ellarukkum oru tip: CV-5 tracking pannum podhu drive pulley side bolt ah thodaadheenga. Adhu factory setting. Tail pulley la mattum dhaan adjust
+22/09/26, 9:12 am - Suresh Yadav: ok bhai noted 👍
+29/09/26, 3:05 pm - Anitha Rao: IM-4 short shots varudhu, M-118. Murugan please check
+29/09/26, 3:20 pm - Murugan K: Cushion zero ku poguthu madam. Check ring thaan pola. SP-6004 venum, ₹11,200
+29/09/26, 3:28 pm - Venkat Prasad: Approved. Store A cabinet C3
+29/09/26, 7:25 pm - Murugan K: IM-4 ready. Check ring theinju poyirundhuchu. Ippo cushion 6 mm stable. #1207
+14/10/26, 6:40 pm - Suresh Yadav: IM-4 zone 3 ka temperature upar neeche ho raha hai, M-310 aaya
+14/10/26, 6:44 pm - Murugan K: Heater band ah udane maathaadheenga! Mudhalla thermocouple SP-6002 ah multimeter la check pannunga. mV mode la vechu zone 2 reading oda compare pannunga
+14/10/26, 6:46 pm - Murugan K: Thermocouple wire ah konjam asaichu paarunga, reading drop aana thermocouple dhaan problem. Thermocouple OK na mattum heater band SP-6001 resistance paarunga, normal ah 38 ohm irukkanum
+14/10/26, 6:47 pm - Murugan K: March la #1125 thermocouple dhaan, August la #1158 heater band. Rendum same alarm dhaan, so check pannitu maathunga
+14/10/26, 7:05 pm - Suresh Yadav: Bhai thermocouple ka wire hilane pe reading gir rahi hai. Connector loose tha
+14/10/26, 7:06 pm - Suresh Yadav: <Media omitted>
+14/10/26, 7:10 pm - Murugan K: Super. Connector tight pannunga, tip well kulla full ah ukkaranumnu paarunga. Thermocouple maathanumna SP-6002 Store A bin A51 la 6 irukku
+14/10/26, 7:32 pm - Suresh Yadav: Connector tight kiya, zone 3 ab 230 pe stable hai ±2. Heater band nahi badla 👍
+14/10/26, 7:33 pm - Murugan K: நல்லது 👍 heater band ₹3,600, thevai illama maatha vendam
+14/10/26, 7:40 pm - Anitha Rao: Good learning. Murugan, idha Line 2 board la ezhudhi vainga
+01/11/26, 5:52 pm - Suresh Yadav: CV-5 E5 aaya, pull-cord trolley mein phas gaya tha. Reset karke dono side test kiya, theek hai. #1224
+01/11/26, 5:58 pm - Murugan K: Seri. Packing trolley pull-cord pakkathula park panna vendamnu operators kitta sollunga
+02/11/26, 8:15 am - Murugan K: இன்னைக்கு CV-5 belt joint ah paakanum, lunch time la 20 nimisham shutdown venum madam
+02/11/26, 8:20 am - Anitha Rao: Ok, 1 to 1:20 pm. Production ku sollitten
+02/11/26, 1:24 pm - Murugan K: Belt joint nalla irukku, edge wear konjam irukku. Next month SP-4001 plan pannalam Venkat sir
+02/11/26, 1:30 pm - Venkat Prasad: Noted, December PM list la pottuten
+20/11/26, 9:00 am - Murugan K: Line 2 ellarum, Friday tea party 4 pm 🎉 Suresh promotion ku
+20/11/26, 9:02 am - Suresh Yadav: 😄🙏 thank you bhai

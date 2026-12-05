@@ -1,0 +1,13 @@
+{
+  "id": "MAN-CV5",
+  "type": "manual",
+  "label": "Manual CV-5",
+  "title": "KC-BC 600 Belt Conveyor: Operation and Maintenance Manual",
+  "language": "en",
+  "machine_id": "CV-5",
+  "owner": "Maintenance planning",
+  "tags": [
+    "conveyor",
+    "belt"
+  ]
+}
