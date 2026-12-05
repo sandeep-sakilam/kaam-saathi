@@ -63,6 +63,12 @@ class Settings(BaseSettings):
     vertex_search_location: str = "global"
     vertex_search_data_store: str = ""
     vertex_search_engine: str = ""
+    # Phone channel (K15): "" (off) or "twilio" (Twilio Media Streams). The auth token checks
+    # Twilio's webhook signature and signs the stream; a call needs a Gemini key for speech.
+    phone_provider: str = ""
+    twilio_auth_token: str = Field(default="", repr=False)
+    phone_public_url: str = ""  # e.g. https://kaam-saathi-xyz.a.run.app (default: request host)
+    phone_default_language: str = "hi-en"
     # Minimum cosine similarity for a dense-only match to count as "relevant".
     dense_threshold: float = 0.6
 

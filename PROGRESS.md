@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K13 merged; next item K15 (Phone channel). Vertex AI Search, Agent Engine deployment and Gemini Enterprise registration are scripted for the owner to run (`docs/VERTEX_SEARCH.md`, `docs/GEMINI_ENTERPRISE.md`). Live evaluation is ready for `make eval-live` with a key.
+**Current:** K15 merged; every backlog item is done. The phone channel is ready, not enabled (`docs/PHONE.md`). Vertex AI Search, Agent Engine deployment and Gemini Enterprise registration are scripted for the owner to run (`docs/VERTEX_SEARCH.md`, `docs/GEMINI_ENTERPRISE.md`). Live evaluation is ready for `make eval-live` with a key.
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -25,7 +25,7 @@
 - [x] K12 Production data and deployment (feat/k12-deploy)
 - [x] K13 Vertex AI Search adapter (feat/k13-vertex-search)
 - [x] K14 Gemini Enterprise agent (feat/k14-gemini-enterprise)
-- [ ] K15 Phone channel (feat/k15-phone-channel)
+- [x] K15 Phone channel (feat/k15-phone-channel)
 - [x] K16 Hardening (feat/k16-hardening)
 - [x] K17 Evaluation (feat/k17-evaluation)
 - [x] K18 Submission pack (feat/k18-submission-pack)

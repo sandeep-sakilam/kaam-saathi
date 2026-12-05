@@ -78,6 +78,7 @@ T: dict[str, dict[str, str]] = {
         "photo_unread": "I could not read a machine or an error code in that photo. Please say the machine and the code.",
         "photo_retry": "Okay. Please say the machine and the error code.",
         "fallback": "The connection to Gemini dropped, so I am continuing in demo mode with the same plant data. Please say your last question again.",
+        "greeting": "Kaam-Saathi here. Which machine is it, and what does it show? On the keypad, 1 means yes and 2 means no.",
         "wo_created": "{wo} created",
         "reserved": "{parts} reserved",
         "note": " Note: {note}",
@@ -114,6 +115,7 @@ T: dict[str, dict[str, str]] = {
         "photo_unread": "फ़ोटो में मशीन या एरर कोड नहीं पढ़ पाया। मशीन और कोड बोलिए।",
         "photo_retry": "ठीक है। मशीन और एरर कोड बोलिए।",
         "fallback": "Gemini से कनेक्शन टूट गया, इसलिए मैं उसी प्लांट डेटा के साथ डेमो मोड में चल रहा हूँ। अपना पिछला सवाल फिर से बोलिए।",
+        "greeting": "नमस्ते, काम-साथी बोल रहा हूँ। कौन सी मशीन है और उस पर क्या दिख रहा है? कीपैड पर हाँ के लिए 1, ना के लिए 2 दबाइए।",
         "wo_created": "{wo} बन गया",
         "reserved": "{parts} रिज़र्व हो गया",
         "note": " नोट: {note}",
@@ -150,6 +152,7 @@ T: dict[str, dict[str, str]] = {
         "photo_unread": "Photo mein machine ya error code padh nahi paaya. Machine aur code boliye.",
         "photo_retry": "Theek hai. Machine aur error code boliye.",
         "fallback": "Gemini se connection toot gaya, isliye main usi plant data ke saath demo mode mein chal raha hoon. Apna pichhla sawaal phir se boliye.",
+        "greeting": "Namaste, Kaam-Saathi bol raha hoon. Kaun si machine hai aur us par kya dikh raha hai? Keypad par haan ke liye 1, na ke liye 2 dabaiye.",
         "wo_created": "{wo} ban gaya",
         "reserved": "{parts} reserve ho gaya",
         "note": " Note: {note}",
@@ -186,6 +189,7 @@ T: dict[str, dict[str, str]] = {
         "photo_unread": "ఫోటోలో మెషిన్ లేదా ఎర్రర్ కోడ్ చదవలేకపోయాను. మెషిన్, కోడ్ చెప్పండి.",
         "photo_retry": "సరే. మెషిన్, ఎర్రర్ కోడ్ చెప్పండి.",
         "fallback": "Gemini కనెక్షన్ పోయింది, అందుకే అదే ప్లాంట్ డేటాతో డెమో మోడ్‌లో కొనసాగుతున్నాను. మీ చివరి ప్రశ్నను మళ్ళీ చెప్పండి.",
+        "greeting": "నమస్తే, కామ్-సాథీ మాట్లాడుతున్నాను. ఏ మెషిన్, దాని మీద ఏమి కనిపిస్తోంది? కీప్యాడ్‌లో అవును కోసం 1, కాదు కోసం 2 నొక్కండి.",
         "wo_created": "{wo} క్రియేట్ అయింది",
         "reserved": "{parts} రిజర్వ్ అయింది",
         "note": " నోట్: {note}",
@@ -222,6 +226,7 @@ T: dict[str, dict[str, str]] = {
         "photo_unread": "போட்டோவில் மெஷின் அல்லது எரர் கோட் படிக்க முடியவில்லை. மெஷின், கோட் சொல்லுங்க.",
         "photo_retry": "சரி. மெஷின், எரர் கோட் சொல்லுங்க.",
         "fallback": "Gemini இணைப்பு துண்டிக்கப்பட்டது, அதனால் அதே பிளான்ட் தரவுடன் டெமோ மோடில் தொடர்கிறேன். உங்கள் கடைசி கேள்வியை மீண்டும் சொல்லுங்க.",
+        "greeting": "வணக்கம், காம்-சாத்தி பேசுகிறேன். எந்த மெஷின், அதில் என்ன தெரிகிறது? கீபேடில் ஆம் என்றால் 1, இல்லை என்றால் 2 அழுத்துங்க.",
         "wo_created": "{wo} உருவாக்கப்பட்டது",
         "reserved": "{parts} ரிசர்வ் செய்யப்பட்டது",
         "note": " குறிப்பு: {note}",
@@ -678,6 +683,9 @@ class ScriptedBrain:
         kind = message.get("type")
         if kind == "photo":
             return self._photo(message.get("reading") or {})
+        if kind == "call_start":  # phone channel (K15)
+            self.state.language = message.get("language") or self.state.language
+            return [self.t("greeting")]
         if kind == "fallback":
             self.state.language = message.get("language") or self.state.language
             return [self.t("fallback")]

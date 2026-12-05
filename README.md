@@ -89,6 +89,10 @@ The database is seeded only when empty; `POST /api/demo/reset` (the "Reset demo"
 - **Safety first:** the machine's lock-out/tag-out passage is always first.
 - **Grounded or silent:** when nothing relevant is found the result is empty, with a note telling the agent to say so and offer escalation.
 
+## Phone channel
+
+Technicians without a smartphone can phone in. `kaam_saathi/phone/` bridges a call's media stream (8 kHz mu-law) to the same live bridge, tools, confirmations and approvals as the app; keypad 1 is yes and 2 is no, and supervisor decisions are said on the call. A mock call runs the whole E-42 scenario in the tests. Twilio Media Streams is used only with `PHONE_PROVIDER=twilio` (signed webhook, token-checked stream); it is ready but not enabled. Setup: [`docs/PHONE.md`](docs/PHONE.md).
+
 ## CMMS tools and business rules
 
 Gemini calls eight tools (`kaam_saathi/cmms/tools.py`): `search_knowledge`, `get_machine_history`, `check_spares`, `propose_action`, `confirm_action`, `undo_action`, `request_escalation`, `get_approval_status`. Gemini reasons, the backend decides:

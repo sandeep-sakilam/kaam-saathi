@@ -139,7 +139,9 @@ class LiveBridge:
                 s.add(
                     m.SessionRecord(
                         id=self.session_id,
-                        channel=self.channel if not self.adapter.is_mock else "scripted",
+                        channel="scripted"
+                        if self.adapter.is_mock and self.channel == "web"
+                        else self.channel,
                         languages_seen=[],
                         client_hash=self.client_hash,
                     )
