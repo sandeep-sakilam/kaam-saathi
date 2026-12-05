@@ -185,6 +185,23 @@ API:
 - `POST /api/captures/{id}/decision` (`approve`, `reviewed_by`, `note`, optional edited `entry`);
 - `GET /api/captures/{id}/card.pdf`.
 
+## Knowledge admin
+
+`/admin` (linked from the console) lists every source the agent can search: type, language, machine, passages and when it was last indexed.
+
+- **Upload** Markdown, text or PDF (up to 10 MB) as a manual, SOP, ticket or wiki page, or a WhatsApp chat export (`.txt`, recognised by its `date, time - name: message` lines). Set the type, machine and language (detected if left empty) and, for chats, the names of senior technicians, so tips are labelled "senior technician". The upload is chunked with the same chunker and citations as the demo sources ("Manual P-301 §3.1", "Chat 12 Nov, senior technician"), and it is searchable at once. Embeddings follow in the background.
+- **PDFs** are read from their text layer. A scanned PDF with no text needs a Gemini key: Gemini transcribes it. Without a key it is refused with that explanation.
+- **Preview** shows every passage with its citation, safety tag, and a flag when instruction-like text was found. Such sentences are cut out of what the model sees (Hardening). **Delete** removes a source and its passages. Deleting a captured fix unpublishes it. **Re-index** works on one source or all of them.
+- **Health:** sources (uploaded count), passages, passages with embeddings, last indexed time, mix by type and language, and problems: not indexed, no passages, or instruction-like text.
+- **Limits** on the public link: 30 uploads per client per hour, at most 200 uploaded sources, 1 million characters of text. "Reset demo" removes uploads.
+
+API:
+
+- `GET /api/sources`, `GET /api/sources/health`, `GET /api/sources/{id}` (with passages);
+- `POST /api/sources` (multipart: `file`, `type`, `machine_id`, `language`, `title`, `label`, `senior_authors`);
+- `DELETE /api/sources/{id}`;
+- `POST /api/sources/{id}/reindex`, `POST /api/sources/reindex`.
+
 ## Public-link safety and observability
 
 The public link can be shared with judges without running up the Gemini bill:

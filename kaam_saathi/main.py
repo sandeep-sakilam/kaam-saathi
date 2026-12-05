@@ -19,6 +19,7 @@ from kaam_saathi.api import console as console_api
 from kaam_saathi.api import knowledge as knowledge_api
 from kaam_saathi.api import live_ws
 from kaam_saathi.api import plant as plant_api
+from kaam_saathi.api import sources as sources_api
 from kaam_saathi.api import vision as vision_api
 from kaam_saathi.buildinfo import git_sha, short_sha
 from kaam_saathi.db import Database
@@ -43,6 +44,7 @@ def page_context(request: Request, settings: Settings, **extra: Any) -> dict[str
         "live_model": settings.gemini_live_model if settings.gemini_key_set else "scripted-demo",
         "console_url": "/console",
         "capture_url": "/capture",
+        "admin_url": "/admin",
         **extra,
     }
 
@@ -76,6 +78,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     app.include_router(console_api.router)
     app.include_router(vision_api.router)
     app.include_router(capture_api.router)
+    app.include_router(sources_api.router)
     app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
 
     @app.get("/health")
@@ -117,6 +120,13 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
         machines = [{"id": x.id, "name": x.name} for x in services.cmms.list_machines()]
         return templates.TemplateResponse(
             request, "capture.html", page_context(request, settings, machines=machines)
+        )
+
+    @app.get("/admin", response_class=HTMLResponse)
+    def admin_page(request: Request) -> HTMLResponse:
+        machines = [{"id": x.id, "name": x.name} for x in services.cmms.list_machines()]
+        return templates.TemplateResponse(
+            request, "admin.html", page_context(request, settings, machines=machines)
         )
 
     @app.get("/captures/{capture_id}/card", response_class=HTMLResponse)
