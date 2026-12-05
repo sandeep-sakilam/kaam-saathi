@@ -19,6 +19,18 @@ class Settings(BaseSettings):
     port: int = 8080
     log_level: str = "INFO"
 
+    # Live voice (Gemini Live API)
+    gemini_live_model: str = "gemini-4-live"
+    gemini_live_voice: str = "Kore"
+    # Function behaviour for Live tool calls: BLOCKING, NON_BLOCKING or empty (model default).
+    live_tool_behavior: str = "BLOCKING"
+    # Optional BCP-47 speech language (empty: the model follows the speaker's language).
+    live_language_code: str = ""
+    session_max_seconds: int = 600
+    session_idle_seconds: int = 90
+    # Delay between streamed words of scripted replies (seconds).
+    scripted_word_delay: float = 0.06
+
     # Database: SQLite file by default; PostgreSQL / Cloud SQL via DATABASE_URL.
     database_url: str = "sqlite:///./data/kaam_saathi.db"
     seed_demo: bool = True

@@ -37,6 +37,7 @@ Configuration is by environment variables; see [`.env.example`](.env.example). E
 | `/api/work-orders`, `/api/faults`, `/api/escalations` | Maintenance data |
 | `/api/actions?session_id=…` | Action cards of one session |
 | `/api/approvals`, `POST /api/approvals/{id}/decision` | Approval queue and supervisor decision |
+| `/ws/live` (WebSocket) | Live voice session (protocol below) |
 
 ## Demo plant
 
@@ -72,3 +73,15 @@ Gemini calls eight tools (`kaam_saathi/cmms/tools.py`): `search_knowledge`, `get
 - **Audit.** Every tool call, with its latency and outcome, is stored in `events`.
 
 The CMMS sits behind the `Cmms` interface: `DbCmms` (demo plant) or `RestCmms` (`CMMS_ADAPTER=rest`, a skeleton for a real system's JSON API).
+
+## Live voice bridge
+
+`kaam_saathi/live/` connects the browser to a live model session over one WebSocket (`/ws/live`):
+
+- **Gemini Live adapter** (`gemini_live.py`, google-genai async Live client): 16 kHz PCM16 microphone audio in, 24 kHz PCM16 reply audio out, input and output transcription, function calls to the eight maintenance tools, session resumption with context-window compression, and reconnect on `go_away`. Low start/end-of-speech sensitivity for loud floors.
+- **Scripted mock** (`mock_live.py` + `scripted.py`), used whenever no key is set: the same tool calls against the same database, replies in the technician's language (Hindi, Hinglish, Telugu, Tamil, English) streamed word by word and spoken by the browser, with barge-in.
+- **Bridge** (`bridge.py`): runs tool calls and pushes citations and action cards to the app, relays the supervisor's approval decision into the conversation, measures latency per turn (end of speech to first reply) with a running median, stores turns and utterances as events, enforces the 10-minute and silence limits, and falls back to scripted mode if Gemini Live fails repeatedly.
+- **System instruction**: versioned in [`agent/instructions.md`](agent/instructions.md).
+
+WebSocket protocol. The client sends binary frames of mic audio, plus JSON messages `start` {mode, machine_id}, `text`, `audio_end`, `image` {data, mime}, `interrupt`, `stop` and `ping`. The server sends binary frames of reply audio, plus JSON messages `ready`, `transcript`, `citations`, `tool_call`, `tool_result`, `action`, `approval_decided`, `interrupted`, `latency`, `turn_complete`, `mode`, `notice` and `session_end`.
+
