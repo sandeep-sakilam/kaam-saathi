@@ -1,10 +1,10 @@
 # Progress
 
-**Current:** bootstrap done; next item K01.
+**Current:** K01 merged; next item K02 (demo plant and multi-source knowledge).
 
 ## Backlog
 
-- [ ] K01 Foundation (feat/k01-foundation)
+- [x] K01 Foundation (feat/k01-foundation)
 - [ ] K02 Demo plant and multi-source knowledge (feat/k02-demo-plant)
 - [ ] K03 Knowledge engine (feat/k03-knowledge-engine)
 - [ ] K04 CMMS tools and business rules (feat/k04-cmms-tools)

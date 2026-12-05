@@ -1,0 +1,32 @@
+# `docker compose up` starts the app with no keys, in scripted demo mode, on http://localhost:8080.
+# Optional PostgreSQL: `docker compose --profile postgres up` with
+# DATABASE_URL=postgresql+psycopg://kaam:kaam@postgres:5432/kaam in .env.
+services:
+  app:
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: kaam
+      POSTGRES_PASSWORD: kaam
+      POSTGRES_DB: kaam
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

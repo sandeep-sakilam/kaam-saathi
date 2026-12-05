@@ -1,0 +1,13 @@
+:root { --bg:#f4f6f8; --ink:#14202b; --muted:#4f5d6b; --brand:#0f2a3d; --accent:#e8710a; --card:#fff; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; background:var(--bg); color:var(--ink); }
+.skip-link { position:absolute; left:-999px; } .skip-link:focus { left:8px; top:8px; background:#fff; padding:8px; z-index:10; }
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 16px; background:var(--brand); color:#fff; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:8px; font-weight:700; }
+.brand-mark { background:var(--accent); color:#111; border-radius:8px; padding:2px 6px; }
+.banner { display:flex; gap:6px; flex-wrap:wrap; }
+.pill { border-radius:999px; padding:3px 10px; font-size:.85rem; font-weight:600; }
+.pill-live { background:#1e8e3e; color:#fff; } .pill-scripted { background:#fde293; color:#3c2a00; } .pill-demo { background:#dbe4ee; color:#14202b; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+.card { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.footer { text-align:center; color:var(--muted); font-size:.8rem; padding:16px; }
