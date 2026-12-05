@@ -1,0 +1,1314 @@
+{
+  "mode": "mock",
+  "date": "2026-12-05T14:43:03+00:00",
+  "sha": "9e14979e0b2261d63451b833cd3dba01c5719816",
+  "models": {
+    "live": "mock (scripted brain)",
+    "text": "mock",
+    "embeddings": "mock hash"
+  },
+  "retrieval": {
+    "set": {
+      "queries": 86,
+      "positives": 80,
+      "negatives": 6,
+      "cross_only": 9,
+      "by_group": {
+        "hi": 24,
+        "te": 24,
+        "ta": 24,
+        "en": 8
+      },
+      "by_lang": {
+        "hi-en": 21,
+        "hi": 5,
+        "te": 5,
+        "te-en": 20,
+        "ta": 4,
+        "ta-en": 21,
+        "en": 10
+      },
+      "native_script": 14,
+      "review": "needs native-speaker review"
+    },
+    "runs": [
+      {
+        "name": "lexical",
+        "label": "BM25 + plant glossary (as spoken)",
+        "status": "run",
+        "overall": {
+          "n": 80,
+          "hit1": 0.875,
+          "hit3": 0.95,
+          "mrr": 0.913,
+          "answer_set": 1.0,
+          "machine": 1.0
+        },
+        "by_group": {
+          "hi": {
+            "n": 24,
+            "hit1": 0.917,
+            "hit3": 1.0,
+            "mrr": 0.951,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "te": {
+            "n": 24,
+            "hit1": 0.917,
+            "hit3": 1.0,
+            "mrr": 0.944,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "ta": {
+            "n": 24,
+            "hit1": 0.917,
+            "hit3": 0.917,
+            "mrr": 0.933,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "en": {
+            "n": 8,
+            "hit1": 0.5,
+            "hit3": 0.75,
+            "mrr": 0.641,
+            "answer_set": 1.0,
+            "machine": 1.0
+          }
+        },
+        "cross_only": {
+          "n": 9,
+          "hit1": 0.111,
+          "hit3": 0.556,
+          "mrr": 0.336,
+          "answer_set": 1.0,
+          "machine": 1.0
+        },
+        "failures": [
+          {
+            "id": "TA-23",
+            "group": "ta",
+            "lang": "ta-en",
+            "cross_only": true,
+            "rank": 5,
+            "top": [
+              "TICKET-1203",
+              "TICKET-1182",
+              "TICKET-1132"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "TA-24",
+            "group": "ta",
+            "lang": "ta-en",
+            "cross_only": true,
+            "rank": 5,
+            "top": [
+              "TICKET-1151",
+              "TICKET-1121",
+              "MAN-HP1"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "EN-06",
+            "group": "en",
+            "lang": "en",
+            "cross_only": true,
+            "rank": 6,
+            "top": [
+              "TICKET-1203",
+              "TICKET-1132",
+              "TICKET-1182"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "EN-08",
+            "group": "en",
+            "lang": "en",
+            "cross_only": true,
+            "rank": 8,
+            "top": [
+              "TICKET-1151",
+              "TICKET-1121",
+              "TICKET-1140"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          }
+        ]
+      },
+      {
+        "name": "lexical+rewrite",
+        "label": "BM25 + glossary rewrite (keyless)",
+        "status": "run",
+        "overall": {
+          "n": 80,
+          "hit1": 0.875,
+          "hit3": 0.95,
+          "mrr": 0.913,
+          "answer_set": 1.0,
+          "machine": 1.0
+        },
+        "by_group": {
+          "hi": {
+            "n": 24,
+            "hit1": 0.917,
+            "hit3": 1.0,
+            "mrr": 0.951,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "te": {
+            "n": 24,
+            "hit1": 0.917,
+            "hit3": 1.0,
+            "mrr": 0.944,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "ta": {
+            "n": 24,
+            "hit1": 0.917,
+            "hit3": 0.917,
+            "mrr": 0.933,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "en": {
+            "n": 8,
+            "hit1": 0.5,
+            "hit3": 0.75,
+            "mrr": 0.641,
+            "answer_set": 1.0,
+            "machine": 1.0
+          }
+        },
+        "cross_only": {
+          "n": 9,
+          "hit1": 0.111,
+          "hit3": 0.556,
+          "mrr": 0.336,
+          "answer_set": 1.0,
+          "machine": 1.0
+        },
+        "failures": [
+          {
+            "id": "TA-23",
+            "group": "ta",
+            "lang": "ta-en",
+            "cross_only": true,
+            "rank": 5,
+            "top": [
+              "TICKET-1203",
+              "TICKET-1182",
+              "TICKET-1132"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "TA-24",
+            "group": "ta",
+            "lang": "ta-en",
+            "cross_only": true,
+            "rank": 5,
+            "top": [
+              "TICKET-1151",
+              "TICKET-1121",
+              "MAN-HP1"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "EN-06",
+            "group": "en",
+            "lang": "en",
+            "cross_only": true,
+            "rank": 6,
+            "top": [
+              "TICKET-1203",
+              "TICKET-1132",
+              "TICKET-1182"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "EN-08",
+            "group": "en",
+            "lang": "en",
+            "cross_only": true,
+            "rank": 8,
+            "top": [
+              "TICKET-1151",
+              "TICKET-1121",
+              "TICKET-1140"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          }
+        ]
+      },
+      {
+        "name": "hybrid",
+        "label": "BM25 + mock hash embeddings (not semantic), RRF",
+        "status": "run",
+        "overall": {
+          "n": 80,
+          "hit1": 0.75,
+          "hit3": 0.925,
+          "mrr": 0.853,
+          "answer_set": 1.0,
+          "machine": 1.0
+        },
+        "by_group": {
+          "hi": {
+            "n": 24,
+            "hit1": 0.625,
+            "hit3": 0.958,
+            "mrr": 0.802,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "te": {
+            "n": 24,
+            "hit1": 0.833,
+            "hit3": 0.958,
+            "mrr": 0.903,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "ta": {
+            "n": 24,
+            "hit1": 0.875,
+            "hit3": 0.958,
+            "mrr": 0.927,
+            "answer_set": 1.0,
+            "machine": 1.0
+          },
+          "en": {
+            "n": 8,
+            "hit1": 0.5,
+            "hit3": 0.625,
+            "mrr": 0.637,
+            "answer_set": 1.0,
+            "machine": 1.0
+          }
+        },
+        "cross_only": {
+          "n": 9,
+          "hit1": 0.0,
+          "hit3": 0.444,
+          "mrr": 0.334,
+          "answer_set": 1.0,
+          "machine": 1.0
+        },
+        "failures": [
+          {
+            "id": "HI-16",
+            "group": "hi",
+            "lang": "hi-en",
+            "cross_only": false,
+            "rank": 4,
+            "top": [
+              "TICKET-1147",
+              "SOP-LOTO-L12",
+              "TICKET-1112"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "TE-23",
+            "group": "te",
+            "lang": "te-en",
+            "cross_only": true,
+            "rank": 6,
+            "top": [
+              "TICKET-1151",
+              "MAN-HP1",
+              "TICKET-1121"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "TA-24",
+            "group": "ta",
+            "lang": "ta-en",
+            "cross_only": true,
+            "rank": 4,
+            "top": [
+              "TICKET-1151",
+              "MAN-HP1",
+              "TICKET-1121"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "EN-06",
+            "group": "en",
+            "lang": "en",
+            "cross_only": true,
+            "rank": 5,
+            "top": [
+              "SOP-MNT-P301-SEAL",
+              "TICKET-1203",
+              "TICKET-1182"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "EN-07",
+            "group": "en",
+            "lang": "en",
+            "cross_only": true,
+            "rank": 4,
+            "top": [
+              "CHAT-LINE2",
+              "TICKET-1117",
+              "TICKET-1199"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          },
+          {
+            "id": "EN-08",
+            "group": "en",
+            "lang": "en",
+            "cross_only": true,
+            "rank": 7,
+            "top": [
+              "TICKET-1151",
+              "TICKET-1121",
+              "TICKET-1214"
+            ],
+            "in_answer_set": true,
+            "found": true,
+            "machine_ok": true
+          }
+        ]
+      },
+      {
+        "name": "vertex",
+        "label": "Vertex AI Search",
+        "status": "not run: no Vertex AI Search data store configured",
+        "overall": null,
+        "by_group": {},
+        "cross_only": null,
+        "failures": []
+      }
+    ],
+    "grounded": {
+      "negatives_silent": 6,
+      "negatives": 6,
+      "positives_found": 80,
+      "positives": 80
+    },
+    "text_damage": [
+      {
+        "drop_rate": 0.0,
+        "hit1": 0.875,
+        "hit3": 0.95,
+        "mrr": 0.913
+      },
+      {
+        "drop_rate": 0.1,
+        "hit1": 0.875,
+        "hit3": 0.938,
+        "mrr": 0.909
+      },
+      {
+        "drop_rate": 0.2,
+        "hit1": 0.875,
+        "hit3": 0.95,
+        "mrr": 0.914
+      },
+      {
+        "drop_rate": 0.3,
+        "hit1": 0.875,
+        "hit3": 0.95,
+        "mrr": 0.916
+      }
+    ]
+  },
+  "noise": {
+    "track": {
+      "file": "eval/audio/factory_noise.wav",
+      "seconds": 12.0,
+      "parts": "50 Hz hum and harmonics, compressor hiss, impacts, rumble"
+    },
+    "snrs_db": [
+      20,
+      10,
+      5,
+      0
+    ],
+    "status": "not run (mock only): needs a Gemini key for text-to-speech and Live transcription. Run `make eval-live`."
+  },
+  "scenarios": {
+    "scenarios": 15,
+    "completed": 15,
+    "completion_rate": 1.0,
+    "correct_citation_rate": 1.0,
+    "turns": 35,
+    "latency_median_ms": 10,
+    "latency_p90_ms": 14,
+    "results": [
+      {
+        "id": "S01",
+        "title": "Diagnose E-42 (Hinglish)",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          14
+        ],
+        "time_to_cited_fix_s": 58.9,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "Line 3 pump E-42 de raha hai, vibration bhi",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-P301",
+              "WIKI-TE-PUMP-SEALS",
+              "TICKET-1182",
+              "MAN-P301",
+              "SOP-MNT-P301-SEAL",
+              "CHAT-LINE3"
+            ],
+            "found": true,
+            "reply": "Pehle safety: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-42: Rising vibration seal damage, impeller imbalance or erosion, misalignment, worn bearings ",
+            "latency_ms": 14,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S02",
+        "title": "Diagnose E-42 (Tenglish)",
+        "lang": "te-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          13
+        ],
+        "time_to_cited_fix_s": 58.9,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "Line 3 pump lo E-42 vastundi, vibration chala undi",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-P301",
+              "WIKI-TE-PUMP-SEALS",
+              "TICKET-1182",
+              "MAN-P301",
+              "SOP-MNT-P301-SEAL",
+              "CHAT-LINE3"
+            ],
+            "found": true,
+            "reply": "ముందు సేఫ్టీ: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-42: Rising vibration seal damage, impeller imbalance or erosion, misalignment, worn bearings ",
+            "latency_ms": 13,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S03",
+        "title": "Diagnose E1 belt tracking (Tanglish)",
+        "lang": "ta-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          12
+        ],
+        "time_to_cited_fix_s": 64.4,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "CV-5 belt oru pakkama odudhu, E1 alarm varudhu",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-CV5",
+              "SOP-LOTO-CV5",
+              "TICKET-1117",
+              "WIKI-TA-CONVEYOR-TRACKING",
+              "CHAT-LINE2",
+              "MAN-CV5"
+            ],
+            "found": true,
+            "reply": "Safety first: Identify. Check asset tag CV-5 at the head end and on MCC-2 feeder F11.; Isolate. Switch the local isolator at the head end to OFF, then MCC-2 feeder F11 to OFF.…; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO CV-5: Steps)\nE-1: E1 Belt misalignment detected by tracking sensor: adjust tail pulley and idlers Check which side tripped on the",
+            "latency_ms": 12,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S04",
+        "title": "Diagnose H-21 oil temperature (Hindi)",
+        "lang": "hi",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          17
+        ],
+        "time_to_cited_fix_s": 56.2,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "HP-1 प्रेस पर H-21 आ रहा है, तेल बहुत गरम है",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-HP1",
+              "SOP-LOTO-HP1",
+              "WIKI-HI-PRESS-OIL",
+              "TICKET-1121",
+              "TICKET-1151",
+              "MAN-HP1"
+            ],
+            "found": true,
+            "reply": "पहले सेफ्टी: लागू: HP-1, CH-HP 150 हाइड्रोलिक प्रेस (150 टन), प्रेस शॉप, बे 1। SOP-GEN-001 (प्लांट LOTO पॉलिसी) के साथ पढ़ें। Rev 4। (SOP LOTO HP-1 (Hindi))\nH-21: Oil temperature normal 35 to 50 deg C, alarm and stop above 60 deg C (H-21) (Manual HP-1 §1)\nपहले भी यही हुआ था, Ticket #1121: Oil level below the minimum mark on the sight glass, roughly 30 litres short. Slow… → Tightened the return-lin",
+            "latency_ms": 17,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S05",
+        "title": "Spare check: seal kit in Store B",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          12,
+          9
+        ],
+        "time_to_cited_fix_s": 53.8,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "P-301 seal se coolant leak ho raha hai, E-55 aaya",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-P301",
+              "TICKET-1132",
+              "TICKET-1182",
+              "SOP-MNT-P301-SEAL",
+              "TICKET-1203",
+              "MAN-P301"
+            ],
+            "found": true,
+            "reply": "Pehle safety: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-55: E-55 Seal leak detected by moisture sensor: replace mechanical seal Inspect the seal drai",
+            "latency_ms": 12,
+            "statuses": []
+          },
+          {
+            "say": "seal kit stock mein hai kya",
+            "tools": [
+              "check_spares"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Mechanical seal kit (DP-CF 65-200) SP-1001 Store B, rack B2 mein hai: 2 available, ₹6,200 per piece.\nIske saath work order bana doon?\n",
+            "latency_ms": 9,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S06",
+        "title": "Work order with approval, approved (acceptance 2-3)",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          12,
+          5,
+          10,
+          8
+        ],
+        "time_to_cited_fix_s": 58.9,
+        "time_to_work_order_s": 100.7,
+        "turns": [
+          {
+            "say": "Line 3 pump E-42 de raha hai, vibration bhi",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-P301",
+              "WIKI-TE-PUMP-SEALS",
+              "TICKET-1182",
+              "MAN-P301",
+              "SOP-MNT-P301-SEAL",
+              "CHAT-LINE3"
+            ],
+            "found": true,
+            "reply": "Pehle safety: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-42: Rising vibration seal damage, impeller imbalance or erosion, misalignment, worn bearings ",
+            "latency_ms": 12,
+            "statuses": []
+          },
+          {
+            "say": "haan, seal kit check karo",
+            "tools": [
+              "check_spares"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Mechanical seal kit (DP-CF 65-200) SP-1001 Store B, rack B2 mein hai: 2 available, ₹6,200 per piece.\nIske saath work order bana doon?\n",
+            "latency_ms": 5,
+            "statuses": []
+          },
+          {
+            "say": "haan, work order banao",
+            "tools": [
+              "propose_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Main yeh karunga: Create work order on P-301 (Line 3 coolant pump) for E-42: E-42: High vibration: check mechanical seal and impeller, verify alignment, reserving Mechanical seal kit (DP-CF 65-200) SP-1001 ×1 (₹6,200, Store B, rack B2). Iske liye supervisor approval chahiye, kyunki Mechanical seal kit (DP-CF 65-200) (SP-1001) costs ₹6,200, over ₹5,000. Confirm karne ke liye haan boliye.\n",
+            "latency_ms": 10,
+            "statuses": [
+              "proposed"
+            ]
+          },
+          {
+            "say": "haan",
+            "tools": [
+              "confirm_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Supervisor ko approval ke liye bhej diya. Faisla aate hi bataunga.\n",
+            "latency_ms": 8,
+            "statuses": [
+              "waiting_approval"
+            ]
+          },
+          {
+            "say": "[supervisor approves]",
+            "tools": [],
+            "cites": [],
+            "found": null,
+            "reply": "Supervisor Eval Supervisor ne approve kar diya. WO-33 ban gaya, SP-1001 reserve ho gaya. Note: Go ahead\n",
+            "latency_ms": null,
+            "statuses": [
+              "approved"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S07",
+        "title": "Work order with approval, rejected with a reason",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          18,
+          6,
+          11,
+          7
+        ],
+        "time_to_cited_fix_s": 58.9,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "Line 3 pump E-42 de raha hai, vibration bhi",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-P301",
+              "WIKI-TE-PUMP-SEALS",
+              "TICKET-1182",
+              "MAN-P301",
+              "SOP-MNT-P301-SEAL",
+              "CHAT-LINE3"
+            ],
+            "found": true,
+            "reply": "Pehle safety: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-42: Rising vibration seal damage, impeller imbalance or erosion, misalignment, worn bearings ",
+            "latency_ms": 18,
+            "statuses": []
+          },
+          {
+            "say": "haan, seal kit check karo",
+            "tools": [
+              "check_spares"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Mechanical seal kit (DP-CF 65-200) SP-1001 Store B, rack B2 mein hai: 2 available, ₹6,200 per piece.\nIske saath work order bana doon?\n",
+            "latency_ms": 6,
+            "statuses": []
+          },
+          {
+            "say": "haan, work order banao",
+            "tools": [
+              "propose_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Main yeh karunga: Create work order on P-301 (Line 3 coolant pump) for E-42: E-42: High vibration: check mechanical seal and impeller, verify alignment, reserving Mechanical seal kit (DP-CF 65-200) SP-1001 ×1 (₹6,200, Store B, rack B2). Iske liye supervisor approval chahiye, kyunki Mechanical seal kit (DP-CF 65-200) (SP-1001) costs ₹6,200, over ₹5,000. Confirm karne ke liye haan boliye.\n",
+            "latency_ms": 11,
+            "statuses": [
+              "proposed"
+            ]
+          },
+          {
+            "say": "haan",
+            "tools": [
+              "confirm_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Supervisor ko approval ke liye bhej diya. Faisla aate hi bataunga.\n",
+            "latency_ms": 7,
+            "statuses": [
+              "waiting_approval"
+            ]
+          },
+          {
+            "say": "[supervisor rejects]",
+            "tools": [],
+            "cites": [],
+            "found": null,
+            "reply": "Supervisor Eval Supervisor ne reject kar diya. Note: Check alignment first, seal is new\n",
+            "latency_ms": null,
+            "statuses": [
+              "rejected"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S08",
+        "title": "Correction: 60 nahi, 20",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          12,
+          8,
+          5,
+          6
+        ],
+        "time_to_cited_fix_s": 40.3,
+        "time_to_work_order_s": 79.0,
+        "turns": [
+          {
+            "say": "CV-5 conveyor E3 aa raha hai",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-CV5",
+              "SOP-LOTO-CV5",
+              "TICKET-1143",
+              "TICKET-1117",
+              "MAN-CV5",
+              "WIKI-TA-CONVEYOR-TRACKING"
+            ],
+            "found": true,
+            "reply": "Pehle safety: Identify. Check asset tag CV-5 at the head end and on MCC-2 feeder F11.; Isolate. Switch the local isolator at the head end to OFF, then MCC-2 feeder F11 to OFF.…; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO CV-5: Steps)\nPehle bhi aisa hua tha, Ticket #1143: Shrink-wrap film wound around the drive pulley and jammed against the skirt bo",
+            "latency_ms": 12,
+            "statuses": []
+          },
+          {
+            "say": "work order banao, line 60 minute se band hai",
+            "tools": [
+              "propose_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Main yeh karunga: Create work order on CV-5 (Conveyor 5) for E3: E3: Drive motor overload / jam: clear jam, check gear motor, line stop 60 min. Iske liye supervisor approval chahiye, kyunki line stop of 60 min, over 30 min. Confirm karne ke liye haan boliye.\n",
+            "latency_ms": 8,
+            "statuses": [
+              "proposed"
+            ]
+          },
+          {
+            "say": "60 nahi, 20",
+            "tools": [
+              "propose_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Theek kar diya.\nMain yeh karunga: Create work order on CV-5 (Conveyor 5) for E3: E3: Drive motor overload / jam: clear jam, check gear motor, line stop 20 min. Confirm karne ke liye haan boliye.\n",
+            "latency_ms": 5,
+            "statuses": [
+              "superseded",
+              "proposed"
+            ]
+          },
+          {
+            "say": "haan",
+            "tools": [
+              "confirm_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Ho gaya. A-8EXN WO-33. Galti ho toh do minute mein undo boliye.\n",
+            "latency_ms": 6,
+            "statuses": [
+              "confirmed"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S09",
+        "title": "Undo a confirmed work order",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          17,
+          9,
+          7,
+          5
+        ],
+        "time_to_cited_fix_s": 61.3,
+        "time_to_work_order_s": 74.7,
+        "turns": [
+          {
+            "say": "lathe L-12 pe AL-2045 chuck pressure low aa raha",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-L12",
+              "WIKI-EN-LATHE-CHUCK",
+              "TICKET-1112",
+              "TICKET-1147",
+              "TICKET-1228",
+              "MAN-L12"
+            ],
+            "found": true,
+            "reply": "Safety first: Identify. Check asset tag L-12 on the machine and on MCC-1 feeder F3. Review the energy…; Isolate. Switch the main isolator Q1 to OFF. Switch MCC-1 feeder F3 to OFF.; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO L-12: Steps)\nAL-2045: Part slips in chuck low chuck pressure, worn jaws check AL-2045 steps, replace jaws SP-2002 (Manual L-12",
+            "latency_ms": 17,
+            "statuses": []
+          },
+          {
+            "say": "work order banao",
+            "tools": [
+              "propose_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Main yeh karunga: Create work order on L-12 (CNC lathe 12) for AL-2045: AL-2045: Hydraulic chuck pressure low: check pressure setting and cylinder seals. Confirm karne ke liye haan boliye.\n",
+            "latency_ms": 9,
+            "statuses": [
+              "proposed"
+            ]
+          },
+          {
+            "say": "haan",
+            "tools": [
+              "confirm_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Ho gaya. A-B8Q6 WO-33. Galti ho toh do minute mein undo boliye.\n",
+            "latency_ms": 7,
+            "statuses": [
+              "confirmed"
+            ]
+          },
+          {
+            "say": "undo karo",
+            "tools": [
+              "undo_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Wapas kar diya. WO-33 cancelled and its parts released.\n",
+            "latency_ms": 5,
+            "statuses": [
+              "undone"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S10",
+        "title": "Spare out of stock (Tenglish)",
+        "lang": "te-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          13,
+          6
+        ],
+        "time_to_cited_fix_s": 58.0,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "compressor AC-2 F-01 trip ayyindi, temperature 108 degrees",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-AC2",
+              "SOP-LOTO-AC2",
+              "TICKET-1129",
+              "CHAT-UTILITIES",
+              "WIKI-EN-COMPRESSOR-PM",
+              "MAN-AC2"
+            ],
+            "found": true,
+            "reply": "Safety first: Identify. Check asset tag AC-2 on the canopy, on MCC-U feeder F2 and on valve OV-2.; Isolate. Switch the local isolator to OFF, then MCC-U feeder F2 to OFF. Close outlet…; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO AC-2: Steps)\nF-01: High discharge temperature trip above 105 deg C (F-01) (Manual AC-2 §1)\nSame fault before, Ticket #112",
+            "latency_ms": 13,
+            "statuses": []
+          },
+          {
+            "say": "thermostatic valve kit stock unda",
+            "tools": [
+              "check_spares"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "That part is not available in the store.\n",
+            "latency_ms": 6,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S11",
+        "title": "Log a fault",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          12,
+          6,
+          6
+        ],
+        "time_to_cited_fix_s": 56.6,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "CV-5 E5 pull cord trip hua, kisi ne kheencha nahi",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-CV5",
+              "SOP-LOTO-CV5",
+              "TICKET-1224",
+              "CHAT-LINE2",
+              "MAN-CV5",
+              "TICKET-1117"
+            ],
+            "found": true,
+            "reply": "Safety first: Identify. Check asset tag CV-5 at the head end and on MCC-2 feeder F11.; Isolate. Switch the local isolator at the head end to OFF, then MCC-2 feeder F11 to OFF.…; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO CV-5: Steps)\nSame fault before, Ticket #1224: Pull-cord ki rassi packing trolley ke wheel mein phas ke tight ho gayi thi, isliye…",
+            "latency_ms": 12,
+            "statuses": []
+          },
+          {
+            "say": "fault log karo",
+            "tools": [
+              "propose_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Main yeh karunga: Log fault on CV-5 (Conveyor 5): E5, fault log karo. Confirm karne ke liye haan boliye.\n",
+            "latency_ms": 6,
+            "statuses": [
+              "proposed"
+            ]
+          },
+          {
+            "say": "haan",
+            "tools": [
+              "confirm_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Ho gaya. A-VEGE. Galti ho toh do minute mein undo boliye.\n",
+            "latency_ms": 6,
+            "statuses": [
+              "confirmed"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S12",
+        "title": "Escalate a safety-critical fault",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          12,
+          4
+        ],
+        "time_to_cited_fix_s": 38.8,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "IM-4 mould safety gate interlock open, M-505",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-IM4",
+              "MAN-IM4",
+              "SOP-LOTO-IM4",
+              "SOP-GEN-001",
+              "TICKET-1158",
+              "TICKET-1207"
+            ],
+            "found": true,
+            "reply": "Safety first: Identify. Check asset tag IM-4 on the machine and on MCC-M feeder F4.; Shut down. Finish the cycle, close the hopper slide, retract the injection unit, close…; Isolate. Switch the main isolator to OFF, then MCC-M feeder F4 to OFF. Close cooling… (SOP LOTO IM-4: Steps)\nSame fault before, Ticket #1158: Heater band zone 3 open circuit: infinite resistance against normal 38 ohm. Thermoco",
+            "latency_ms": 12,
+            "statuses": []
+          },
+          {
+            "say": "senior ko bulao",
+            "tools": [
+              "request_escalation"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "Senior engineer ki queue mein bhej diya hai, woh aapko call karenge.\n",
+            "latency_ms": 4,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S13",
+        "title": "Machine history",
+        "lang": "hi-en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          13,
+          8
+        ],
+        "time_to_cited_fix_s": 60.4,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "P-301 motor overload E-08 trip ho raha",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-P301",
+              "TICKET-1149",
+              "TICKET-1182",
+              "TICKET-1236",
+              "MAN-P301",
+              "CHAT-LINE3"
+            ],
+            "found": true,
+            "reply": "Pehle safety: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-08: E-08 Motor overload / over-temperature: check bearings, supply voltage, coupling Measure ",
+            "latency_ms": 13,
+            "statuses": []
+          },
+          {
+            "say": "pehle aisa kab hua tha, history batao",
+            "tools": [
+              "get_machine_history"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "P-301: last repair 18 Nov 2026, E-08 P-301 motor overload, coupling spider cracked, took 90 minutes. Most frequent fault: E-42.\n",
+            "latency_ms": 8,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S14",
+        "title": "Grounded or silent: not in any source",
+        "lang": "en",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          12
+        ],
+        "time_to_cited_fix_s": null,
+        "time_to_work_order_s": null,
+        "turns": [
+          {
+            "say": "What colour is the paint on the P-301 pump casing",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [],
+            "found": false,
+            "reply": "I could not find this in the plant's documents. Shall I send it to the senior engineer?\n",
+            "latency_ms": 12,
+            "statuses": []
+          }
+        ]
+      },
+      {
+        "id": "S15",
+        "title": "Work order in Tamil",
+        "lang": "ta",
+        "completed": true,
+        "correct_citation": true,
+        "failures": [],
+        "latencies_ms": [
+          13,
+          10,
+          7
+        ],
+        "time_to_cited_fix_s": 41.2,
+        "time_to_work_order_s": 57.4,
+        "turns": [
+          {
+            "say": "CV-5 E3 jam aagiduchu packing end la",
+            "tools": [
+              "search_knowledge"
+            ],
+            "cites": [
+              "SOP-LOTO-CV5",
+              "SOP-LOTO-CV5",
+              "TICKET-1143",
+              "TICKET-1117",
+              "WIKI-TA-CONVEYOR-TRACKING",
+              "MAN-CV5"
+            ],
+            "found": true,
+            "reply": "Safety first: Identify. Check asset tag CV-5 at the head end and on MCC-2 feeder F11.; Isolate. Switch the local isolator at the head end to OFF, then MCC-2 feeder F11 to OFF.…; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO CV-5: Steps)\nSame fault before, Ticket #1143: Shrink-wrap film wound around the drive pulley and jammed against the skirt board. ",
+            "latency_ms": 13,
+            "statuses": []
+          },
+          {
+            "say": "வொர்க் ஆர்டர் போடுங்க",
+            "tools": [
+              "propose_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "நான் இதைச் செய்வேன்: Create work order on CV-5 (Conveyor 5) for E3: E3: Drive motor overload / jam: clear jam, check gear motor. உறுதி செய்ய ஆமா சொல்லுங்க.\n",
+            "latency_ms": 10,
+            "statuses": [
+              "proposed"
+            ]
+          },
+          {
+            "say": "ஆமா",
+            "tools": [
+              "confirm_action"
+            ],
+            "cites": [],
+            "found": null,
+            "reply": "முடிஞ்சது. A-AKGY WO-33. தவறு என்றால் இரண்டு நிமிடத்தில் undo சொல்லுங்க.\n",
+            "latency_ms": 7,
+            "statuses": [
+              "confirmed"
+            ]
+          }
+        ]
+      }
+    ],
+    "mode": "scripted"
+  },
+  "time_to_fix": {
+    "speech_model": {
+      "technician_words_per_s": 2.2,
+      "agent_words_per_s": 2.5
+    },
+    "kaam_saathi": {
+      "to_cited_fix_min": 1.0,
+      "to_work_order_min": 1.3,
+      "scenarios_fix": 14,
+      "scenarios_wo": 4
+    },
+    "baseline": {
+      "steps": [
+        [
+          "Find the right manual (shelf, cabinet or shared drive)",
+          10
+        ],
+        [
+          "Search the manual for the error code and procedure",
+          8
+        ],
+        [
+          "Call a senior technician and wait for help (average, including callbacks)",
+          20
+        ],
+        [
+          "Look up past tickets for the same fault in the CMMS",
+          7
+        ],
+        [
+          "Check spares: walk to the store or call the storekeeper",
+          10
+        ],
+        [
+          "Open a work order in the CMMS on the office PC",
+          6
+        ]
+      ],
+      "to_fix_min": 38,
+      "to_work_order_min": 61
+    },
+    "saving_to_fix_min": 37.0,
+    "saving_to_work_order_min": 59.7
+  },
+  "requests": {
+    "total": 0,
+    "by_purpose": {},
+    "stopped": null
+  },
+  "seconds": 13.4
+}

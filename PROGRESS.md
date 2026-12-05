@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K12 merged; next item K17 (Evaluation).
+**Current:** K17 merged (mock evaluation; live evaluation is ready for `make eval-live` with a key); next item K18 (Submission pack).
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -27,6 +27,6 @@
 - [ ] K14 Gemini Enterprise agent (feat/k14-gemini-enterprise)
 - [ ] K15 Phone channel (feat/k15-phone-channel)
 - [ ] K16 Hardening (feat/k16-hardening)
-- [ ] K17 Evaluation (feat/k17-evaluation)
+- [x] K17 Evaluation (feat/k17-evaluation)
 - [ ] K18 Submission pack (feat/k18-submission-pack)
 - [ ] K19 Final review (feat/k19-final-review)

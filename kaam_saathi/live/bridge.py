@@ -458,7 +458,10 @@ class LiveBridge:
                         "found": result.get("found", False),
                         "machine_id": result.get("machine_id"),
                         "passages": [
-                            {k: p.get(k) for k in ("id", "cite", "type", "language", "safety")}
+                            {
+                                k: p.get(k)
+                                for k in ("id", "source_id", "cite", "type", "language", "safety")
+                            }
                             for p in result.get("passages", [])
                         ],
                     }
