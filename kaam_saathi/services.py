@@ -14,6 +14,7 @@ from kaam_saathi.cmms.rest_cmms import RestCmms
 from kaam_saathi.cmms.tools import AgentTools
 from kaam_saathi.db import Database
 from kaam_saathi.gemini.text import GeminiText, MockText, TextModel
+from kaam_saathi.guards import LiveGuard
 from kaam_saathi.knowledge.embeddings import Embedder, GeminiEmbedder, MockEmbedder
 from kaam_saathi.knowledge.service import KnowledgeService
 from kaam_saathi.live import instructions
@@ -38,6 +39,7 @@ class Services:
     extra: dict[str, Any] = field(default_factory=dict)
     # Live sessions open right now (id -> info), kept by the bridges; read by the console.
     active_sessions: dict[str, dict[str, Any]] = field(default_factory=dict)
+    guard: LiveGuard = field(default_factory=LiveGuard)
 
     def mock_live(self) -> LiveAdapter:
         return MockLiveAdapter(self.settings.scripted_word_delay)
@@ -110,6 +112,18 @@ class Services:
             "database": {"adapter": self.db.dialect},
         }
 
+    def caps(self) -> dict[str, Any]:
+        """Public-link caps and current usage (for /api/status)."""
+        g = self.guard
+        return {
+            "live_max_concurrent": g.max_concurrent,
+            "live_sessions_per_ip_hour": g.per_ip_per_hour,
+            "session_max_seconds": g.session_max_seconds,
+            "live_daily_minutes": g.daily_minutes,
+            "live_active": g.active(),
+            "live_minutes_used_today": round(g.used_seconds() / 60, 1),
+        }
+
 
 def build_services(settings: Settings, db: Database) -> Services:
     text: TextModel
@@ -143,6 +157,12 @@ def build_services(settings: Settings, db: Database) -> Services:
         bus=bus,
         cmms=cmms,
         tools=tools,
+        guard=LiveGuard(
+            max_concurrent=settings.live_max_concurrent,
+            per_ip_per_hour=settings.live_sessions_per_ip_hour,
+            daily_minutes=settings.live_daily_minutes,
+            session_max_seconds=settings.session_max_seconds,
+        ),
     )
 
 

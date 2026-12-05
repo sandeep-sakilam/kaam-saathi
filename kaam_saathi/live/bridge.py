@@ -39,6 +39,7 @@ from kaam_saathi.live.events import (
     TurnComplete,
     Usage,
 )
+from kaam_saathi.observability import METRICS, event
 
 log = logging.getLogger(__name__)
 
@@ -97,8 +98,10 @@ class LiveBridge:
         channel: str = "web",
         limits: BridgeLimits | None = None,
         machine_id: str | None = None,
+        client_hash: str | None = None,
     ) -> None:
         self.ctx = ctx
+        self.client_hash = client_hash
         self.adapter = adapter
         self.sink = sink
         self.session_id = session_id
@@ -131,6 +134,7 @@ class LiveBridge:
                         id=self.session_id,
                         channel=self.channel if not self.adapter.is_mock else "scripted",
                         languages_seen=[],
+                        client_hash=self.client_hash,
                     )
                 )
         await self._connect()
@@ -154,6 +158,9 @@ class LiveBridge:
         )
         self.ctx.active[self.session_id] = self.info()
         self._console({"type": "session_start", "session": self.info()})
+        METRICS.inc("ks_sessions_total", {"channel": self.channel, "mode": self.mode})
+        event("session_start", session_id=self.session_id, channel=self.channel, mode=self.mode,
+              model=self.adapter.model)  # fmt: skip
 
     def info(self) -> dict[str, Any]:
         """What the console shows for a live session."""
@@ -210,6 +217,7 @@ class LiveBridge:
             s.add(m.Event(session_id=self.session_id, kind="session_end", detail=summary))
         self.ctx.active.pop(self.session_id, None)
         self._console({"type": "session_end", "session_id": self.session_id, "summary": summary})
+        event("session_end", session_id=self.session_id, **summary)
         if self.ctx.on_end is not None:
             with contextlib.suppress(Exception):
                 await self.ctx.on_end(self.session_id, summary)
@@ -381,6 +389,8 @@ class LiveBridge:
         self.handle = None
         await self._connect()
         self._record("live_fallback", {"reason": reason})
+        METRICS.inc("ks_live_fallbacks_total")
+        event("live_fallback", level=logging.WARNING, session_id=self.session_id, reason=reason)
         await self._send(
             {"type": "mode", "mode": "scripted", "model": self.adapter.model,
              "message": f"{reason}: switched to scripted demo mode."}
@@ -418,6 +428,7 @@ class LiveBridge:
             await self._send({"type": "tool_cancelled", "ids": event.ids})
         elif isinstance(event, Interrupted):
             self._record("interruption", {})
+            METRICS.inc("ks_interruptions_total", {"mode": self.mode})
             await self._send({"type": "interrupted"})
             self._finish_turn(interrupted=True)
         elif isinstance(event, TurnComplete):
@@ -505,6 +516,11 @@ class LiveBridge:
             )  # fmt: skip
             if self.session_id in self.ctx.active:
                 self.ctx.active[self.session_id] = self.info()
+            METRICS.inc("ks_turns_total", {"mode": self.mode, "language": t.language or "unknown"})
+            METRICS.observe("ks_turn_latency_ms", latency, {"mode": self.mode})
+            event("turn", session_id=self.session_id, latency_ms=round(latency),
+                  tools_ms=round(t.tools_ms), tool_calls=t.tool_calls, language=t.language,
+                  mode=self.mode, interrupted=interrupted)  # fmt: skip
             self._console(
                 {
                     "type": "turn",

@@ -370,6 +370,14 @@ function handle(msg) {
       mic.sending = false;
       toast(msg.message || "Switched to scripted demo mode.", "warn");
       break;
+    case "limit":
+      state.mode = "scripted";
+      setConn("on", "Scripted demo");
+      $("#mode-pill").textContent = "Live limit reached: scripted demo";
+      $("#mode-pill").className = "pill pill-scripted";
+      systemNote(msg.message, "warn");
+      toast("Live voice limit reached: switched to the scripted demo.", "warn");
+      break;
     case "transcript":
       if (msg.role === "user") {
         const b = userBubble(msg.language);

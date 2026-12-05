@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -22,6 +22,7 @@ from kaam_saathi.buildinfo import git_sha, short_sha
 from kaam_saathi.db import Database
 from kaam_saathi.demo.plant import POLICY
 from kaam_saathi.demo.seed import seed_if_empty
+from kaam_saathi.observability import METRICS, configure_logging
 from kaam_saathi.services import build_services, start_indexing
 from kaam_saathi.settings import Settings, get_settings
 
@@ -45,8 +46,13 @@ def page_context(request: Request, settings: Settings, **extra: Any) -> dict[str
 
 def create_app(settings: Settings | None = None, db: Database | None = None) -> FastAPI:
     settings = settings or get_settings()
+    if settings.app_env != "test":
+        configure_logging(settings.log_level, settings.log_format)
     database = db or Database(settings.database_url)
     services = build_services(settings, database)
+    METRICS.gauge("ks_sessions_active", lambda: len(services.active_sessions))
+    METRICS.gauge("ks_live_sessions_active", lambda: services.guard.active())
+    METRICS.gauge("ks_live_minutes_today", lambda: services.guard.used_seconds() / 60)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -71,6 +77,10 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
     def health() -> dict[str, Any]:
         return {"status": "ok", "version": __version__, "sha": git_sha(), "mode": settings.mode}
 
+    @app.get("/metrics", response_class=PlainTextResponse)
+    def prometheus() -> PlainTextResponse:
+        return PlainTextResponse(METRICS.render(), media_type="text/plain; version=0.0.4")
+
     @app.get("/api/status")
     def status() -> dict[str, Any]:
         return {
@@ -78,6 +88,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
             "version": __version__,
             "sha": git_sha(),
             "adapters": services.adapters(),
+            "caps": services.caps(),
             "knowledge": {
                 "chunks": len(services.knowledge.chunks),
                 "index_version": services.knowledge.version,
