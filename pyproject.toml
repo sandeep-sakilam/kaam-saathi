@@ -31,6 +31,7 @@ dev = [
     "pytest-asyncio>=0.24",
     "playwright>=1.47",
     "fpdf2>=2.7",
+    "axe-playwright-python>=0.1.10",
 ]
 
 [build-system]
@@ -75,4 +76,6 @@ addopts = "-m 'not e2e'"
 "tests/*" = ["E501"]
 # The scenario table reads better one scenario per block.
 "kaam_saathi/evaluation/scenarios.py" = ["E501"]
+# One injection pattern per line, unwrapped so each regex can be read whole.
+"kaam_saathi/knowledge/untrusted.py" = ["E501"]
 "kaam_saathi/evaluation/report.py" = ["E501"]

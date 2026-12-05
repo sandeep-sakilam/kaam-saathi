@@ -77,6 +77,7 @@ T: dict[str, dict[str, str]] = {
         "photo_machine": "This is {machine}, {model}. Which error code is showing?",
         "photo_unread": "I could not read a machine or an error code in that photo. Please say the machine and the code.",
         "photo_retry": "Okay. Please say the machine and the error code.",
+        "fallback": "The connection to Gemini dropped, so I am continuing in demo mode with the same plant data. Please say your last question again.",
         "wo_created": "{wo} created",
         "reserved": "{parts} reserved",
         "note": " Note: {note}",
@@ -112,6 +113,7 @@ T: dict[str, dict[str, str]] = {
         "photo_machine": "यह {machine} है, {model}। कौन सा एरर कोड दिख रहा है?",
         "photo_unread": "फ़ोटो में मशीन या एरर कोड नहीं पढ़ पाया। मशीन और कोड बोलिए।",
         "photo_retry": "ठीक है। मशीन और एरर कोड बोलिए।",
+        "fallback": "Gemini से कनेक्शन टूट गया, इसलिए मैं उसी प्लांट डेटा के साथ डेमो मोड में चल रहा हूँ। अपना पिछला सवाल फिर से बोलिए।",
         "wo_created": "{wo} बन गया",
         "reserved": "{parts} रिज़र्व हो गया",
         "note": " नोट: {note}",
@@ -147,6 +149,7 @@ T: dict[str, dict[str, str]] = {
         "photo_machine": "Yeh {machine} hai, {model}. Kaunsa error code dikh raha hai?",
         "photo_unread": "Photo mein machine ya error code padh nahi paaya. Machine aur code boliye.",
         "photo_retry": "Theek hai. Machine aur error code boliye.",
+        "fallback": "Gemini se connection toot gaya, isliye main usi plant data ke saath demo mode mein chal raha hoon. Apna pichhla sawaal phir se boliye.",
         "wo_created": "{wo} ban gaya",
         "reserved": "{parts} reserve ho gaya",
         "note": " Note: {note}",
@@ -182,6 +185,7 @@ T: dict[str, dict[str, str]] = {
         "photo_machine": "ఇది {machine}, {model}. ఏ ఎర్రర్ కోడ్ వస్తోంది?",
         "photo_unread": "ఫోటోలో మెషిన్ లేదా ఎర్రర్ కోడ్ చదవలేకపోయాను. మెషిన్, కోడ్ చెప్పండి.",
         "photo_retry": "సరే. మెషిన్, ఎర్రర్ కోడ్ చెప్పండి.",
+        "fallback": "Gemini కనెక్షన్ పోయింది, అందుకే అదే ప్లాంట్ డేటాతో డెమో మోడ్‌లో కొనసాగుతున్నాను. మీ చివరి ప్రశ్నను మళ్ళీ చెప్పండి.",
         "wo_created": "{wo} క్రియేట్ అయింది",
         "reserved": "{parts} రిజర్వ్ అయింది",
         "note": " నోట్: {note}",
@@ -217,6 +221,7 @@ T: dict[str, dict[str, str]] = {
         "photo_machine": "இது {machine}, {model}. எந்த எரர் கோட் வருகிறது?",
         "photo_unread": "போட்டோவில் மெஷின் அல்லது எரர் கோட் படிக்க முடியவில்லை. மெஷின், கோட் சொல்லுங்க.",
         "photo_retry": "சரி. மெஷின், எரர் கோட் சொல்லுங்க.",
+        "fallback": "Gemini இணைப்பு துண்டிக்கப்பட்டது, அதனால் அதே பிளான்ட் தரவுடன் டெமோ மோடில் தொடர்கிறேன். உங்கள் கடைசி கேள்வியை மீண்டும் சொல்லுங்க.",
         "wo_created": "{wo} உருவாக்கப்பட்டது",
         "reserved": "{parts} ரிசர்வ் செய்யப்பட்டது",
         "note": " குறிப்பு: {note}",
@@ -671,6 +676,9 @@ class ScriptedBrain:
         kind = message.get("type")
         if kind == "photo":
             return self._photo(message.get("reading") or {})
+        if kind == "fallback":
+            self.state.language = message.get("language") or self.state.language
+            return [self.t("fallback")]
         if kind == "machine":
             self.state.machine_id = message.get("machine_id") or self.state.machine_id
             return []

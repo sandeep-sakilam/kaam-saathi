@@ -26,6 +26,7 @@ from kaam_saathi.cmms.policy import ACTION_KINDS, PolicyEngine, ValidationError
 from kaam_saathi.db import Database, as_utc, utcnow
 from kaam_saathi.demo.plant import POLICY, Policy
 from kaam_saathi.knowledge.service import KnowledgeService
+from kaam_saathi.knowledge.untrusted import clean
 from kaam_saathi.observability import METRICS, event
 from kaam_saathi.timefmt import ist, rupees
 
@@ -281,7 +282,11 @@ class AgentTools:
                 for w in open_wos
             ],
             "recent_faults": [
-                {"date": ist(f.created_at, False), "code": f.code, "symptoms": f.symptoms[:160]}
+                {
+                    "date": ist(f.created_at, False),
+                    "code": f.code,
+                    "symptoms": clean(f.symptoms[:160]),
+                }
                 for f in faults
             ],
             "recent_repairs": [
@@ -289,10 +294,10 @@ class AgentTools:
                     "date": ist(w.created_at, False),
                     "ticket": f"#{w.ticket_number}" if w.ticket_number else f"WO-{w.id}",
                     "fault_code": w.fault_code,
-                    "title": w.title,
+                    "title": clean(w.title),
                     "parts": [p.get("part_id") for p in w.parts],
                     "time_to_fix_min": w.time_to_fix_min,
-                    "cause": w.notes[:200],
+                    "cause": clean(w.notes[:200]),
                 }
                 for w in closed[:6]
             ],

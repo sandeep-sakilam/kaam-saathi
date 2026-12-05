@@ -17,6 +17,7 @@ from sqlalchemy import select
 from kaam_saathi import models as m
 from kaam_saathi.db import as_utc, utcnow
 from kaam_saathi.knowledge.text import code_key
+from kaam_saathi.knowledge.untrusted import clean
 from kaam_saathi.services import Services
 from kaam_saathi.timefmt import ist, rupees
 
@@ -100,8 +101,8 @@ class DeskTools:
                     "date": ist(w.created_at, False),
                     "machine_id": w.machine_id,
                     "code": w.fault_code,
-                    "title": w.title,
-                    "fix": w.notes[:300],
+                    "title": clean(w.title),
+                    "fix": clean(w.notes[:300]),
                     "parts": [p.get("part_id") for p in w.parts],
                     "time_to_fix_min": w.time_to_fix_min,
                 }
@@ -213,9 +214,9 @@ class DeskTools:
                         "closed": ist(w.closed_at or w.created_at, False),
                         "machine_id": w.machine_id,
                         "code": w.fault_code,
-                        "title": w.title,
-                        "fix": w.notes[:400],
-                        "steps": list(w.steps)[:8],
+                        "title": clean(w.title),
+                        "fix": clean(w.notes[:400]),
+                        "steps": [clean(x) for x in list(w.steps)[:8]],
                         "parts": [p.get("part_id") for p in w.parts],
                         "time_to_fix_min": w.time_to_fix_min,
                         "safety_critical": w.safety_critical,

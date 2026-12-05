@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from kaam_saathi.knowledge.text import code_key, find_codes
+from kaam_saathi.knowledge.untrusted import clean
 
 log = logging.getLogger(__name__)
 
@@ -234,7 +235,7 @@ class GeminiVision:
             oem=(raw.get("oem") or None),
             serial=(raw.get("serial") or None),
             error_codes=[str(c) for c in raw.get("error_codes") or []],
-            display_text=str(raw.get("display_text") or "")[:300],
+            display_text=clean(str(raw.get("display_text") or "")[:300]),
             part_hint=(raw.get("part_hint") or None),
             confidence=float(raw.get("confidence") or 0.0),
             source=self.name,
