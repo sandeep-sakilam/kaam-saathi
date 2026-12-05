@@ -31,6 +31,14 @@ The video must show all six required elements. Each is marked **[R1]–[R6]** wh
 
 Tamil alternative for the 1:08 line: **"CV-5 belt oru pakkama odudhu, E1 alarm varudhu."** It cites the Tamil wiki on belt tracking.
 
+### Optional swaps (keep the total at 1:45–1:55)
+
+- **Photo (10 s), instead of part of the 1:28–1:40 metrics shot:**
+  1. Tap **Photo** and photograph the P-301 error display, or tap the "P-301 error display" sample chip.
+  2. The **Photo read** card shows E-42 and P-301, and the agent asks "I see error E-42 on P-301, right?" before it searches.
+  3. Say **"Haan."**
+- **Gemini Enterprise (10 s), only if the desk agent is deployed:** cut to Gemini Enterprise, or `adk web`, and ask "Which machines had the most E-42 faults this month and what fixed them?" The answer cites the same tickets. See `docs/GEMINI_ENTERPRISE.md`.
+
 ## Pre-recording checklist
 
 - [ ] The Cloud Run service is deployed from the latest `main`, and `scripts/smoke_deploy.sh <url>` passes.

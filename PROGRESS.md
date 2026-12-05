@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** K16 merged; next item K19 (Final review). Agent Engine deployment and Gemini Enterprise registration are scripted for the owner to run (`docs/GEMINI_ENTERPRISE.md`). Live evaluation is ready for `make eval-live` with a key.
+**Current:** K19 merged; the prototype is complete for submission. Not built before the deadline: K10, K11, K13, K15. Agent Engine deployment and Gemini Enterprise registration are scripted for the owner to run (`docs/GEMINI_ENTERPRISE.md`). Live evaluation is ready for `make eval-live` with a key.
 
 ## Priority and deadline (owner update, 5 Dec 2026)
 
@@ -29,4 +29,4 @@
 - [x] K16 Hardening (feat/k16-hardening)
 - [x] K17 Evaluation (feat/k17-evaluation)
 - [x] K18 Submission pack (feat/k18-submission-pack)
-- [ ] K19 Final review (feat/k19-final-review)
+- [x] K19 Final review: acceptance map in `docs/ACCEPTANCE.md`, eval and deck refreshed, submission texts updated, fresh-clone check

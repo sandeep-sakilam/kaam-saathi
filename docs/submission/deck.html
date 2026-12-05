@@ -228,6 +228,7 @@
     <div class="card"><h3>Grounded or silent</h3><p>If no source covers the question, the agent says so and offers to escalate to a senior engineer. It never invents a procedure.</p></div>
     <div class="card"><h3>Audit trail</h3><p>Every session, turn, tool call, action and decision is stored with times. The console shows it live.</p></div>
   </div>
+  {% if "K16" in done %}<p class="muted small" style="margin-top:12px">Hardening, tested: instruction-like text planted in a document is cut out before the model sees it and triggers no tool; every page passes axe WCAG 2.2 AA checks; 5 concurrent live sessions run without errors.</p>{% endif %}
   <div class="footer"><span>Kaam-Saathi</span><span>Safety</span></div>
 </section>
 

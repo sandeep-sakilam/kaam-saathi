@@ -18,6 +18,8 @@ Replace `[video]` and `[repo]`. In post 3, use the numbers from `eval/results/RE
 > 📚 Answers come from the plant's manuals, SOPs, tickets, wiki and team chats, each one cited.
 > 🦺 Lock-out/tag-out steps come before any repair step.
 > ✅ It checks spares and creates work orders by voice, with a read-back, a spoken "haan", approval for costly parts, and undo.
+> 📷 Send a photo of the error display: it reads the machine and the code, and checks with you before it searches.
+> 🖥️ Engineers ask the same knowledge about fault trends and spares through Kaam-Saathi Desk, built with ADK, deployed on Vertex AI Agent Engine, ready to register in Gemini Enterprise.
 >
 > Built on the Gemini Live API with function calling, running on Cloud Run.
 > Demo: [video] · Code: [repo]
