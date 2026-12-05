@@ -1,0 +1,41 @@
+01/10/26, 8:00 am - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+01/10/26, 8:03 am - Venkat Prasad created group "Utilities Team"
+01/10/26, 8:06 am - Venkat Prasad: Andariki namaskaram. Compressor AC-2, press HP-1, cooling tower updates anni ikkade pettandi
+01/10/26, 8:10 am - Lakshmi Devi: Ok sir 🙏
+01/10/26, 8:11 am - Ramesh Reddy: 👍
+03/10/26, 7:45 am - Lakshmi Devi: AC-2 morning reading: discharge temp 84 °C, 7.4 bar, oil level middle lo undi. Receiver drain chesanu
+03/10/26, 7:50 am - Venkat Prasad: Good. Daily reading ila ne pettandi, PM ki use avtundi
+07/10/26, 9:50 am - Suresh Yadav: HP-1 pe pressure nahi ban raha, H-30 aa raha hai. 90 bar pe ruk gaya
+07/10/26, 9:53 am - Ramesh Reddy: Vastunna. Relief valve cartridge chudali, Venkat garu SP-5003 stock undha?
+07/10/26, 9:55 am - Venkat Prasad: Okati undi, Store B rack B7. ₹8,900 kabatti Anitha madam approval kavali
+07/10/26, 10:02 am - Anitha Rao: Approved. Ramesh, return filter kuda chudandi
+07/10/26, 1:20 pm - Ramesh Reddy: HP-1 ready. Relief cartridge spring virigipoyindi, return filter choke ayyi bypass lo undi. Rendu marchanu. 210 bar vastundi. Ticket #1210
+07/10/26, 1:22 pm - Suresh Yadav: thanks bhai 🙏
+14/10/26, 2:30 pm - Lakshmi Devi: AC-2 air filter indicator konchem red ki velthundi. W-03 inka raledu
+14/10/26, 2:34 pm - Venkat Prasad: SP-3001 rendu unnayi Store C lo. Weekend PM lo marchandi
+19/10/26, 8:40 am - Anitha Rao: HP-1 slide drift avtundi, 10 min lo 6 mm kindaki vastundi. Die load lo undi. Production aapesam
+19/10/26, 8:45 am - Ramesh Reddy: Madam slide block chesi lock-out vestanu. Cylinder seals anukuntunna, check valve mundu isolate chesi chustanu
+19/10/26, 11:05 am - Ramesh Reddy: Check valve OK. Main cylinder seals ye. SP-5002 kit kavali, ₹22,000
+19/10/26, 11:12 am - Venkat Prasad: Approved from my side. Kit Store B rack B7 lo undi, store keeper ki cheppanu
+19/10/26, 4:35 pm - Ramesh Reddy: HP-1 seal kit marchanu. Drift test 10 min lo 0.5 mm kanna takkuva. Production ki handover chesanu ✅
+19/10/26, 4:36 pm - Anitha Rao: Super Ramesh garu 👏
+28/10/26, 3:15 pm - Lakshmi Devi: AC-2 discharge temp 96 °C undi, normal kanna ekkuva. Fins lo dust kanipistundi
+28/10/26, 3:18 pm - Venkat Prasad: Ee week lo clean cheddam, Diwali mundu shutdown ledu kabatti Sunday cheyyandi
+04/11/26, 2:12 pm - Lakshmi Devi: AC-2 F-01 trip ayyindi 😟 108 °C. Oil level correct ga undi
+04/11/26, 2:13 pm - Lakshmi Devi: IMG-20261104-WA0012.jpg (file attached)
+Photo: AC-2 oil cooler with the cover removed, fins covered with a grey layer of dust and oil paste, a few fins bent at the bottom corner
+04/11/26, 2:20 pm - Ramesh Reddy: Vastunna. LOTO vesi cover theeyi, air gun ready pettu
+04/11/26, 4:08 pm - Ramesh Reddy: AC-2 running, 87 °C ki vachindi. Ticket #1232 close chesanu
+04/11/26, 4:10 pm - Lakshmi Devi: Thank you anna 🙏
+05/11/26, 9:15 am - Ramesh Reddy: Andaru gurtupettukondi, F-01 vaste cooler fins ni compressed air tho lopali nunchi (fan side nunchi) bayatiki blow cheyyali. Cooling air flow ki opposite direction lo. Bayati nunchi blow cheste dust inka lopaliki velli irukkupotundi, ninna ade ayyindi
+05/11/26, 9:18 am - Ramesh Reddy: Inkoka vishayam: thermostatic valve kit SP-3005 store lo stock ledu, zero. June lo last di vadesam (#1146). Fins clean ga unna F-01 vaste adi valve problem. Order early ga raise cheyyandi, lead time 7 days
+05/11/26, 9:25 am - Venkat Prasad: Correct. SP-3005 ki ivvala PR raise chestanu
+05/11/26, 9:27 am - Lakshmi Devi: సరే అన్నా, PM checklist లో కూడా రాస్తాను
+05/11/26, 9:30 am - Anitha Rao: Good tip Ramesh. Lakshmi, cleaning direction photo tho PM checklist lo add cheyyi
+11/11/26, 10:40 am - Venkat Prasad: SP-3005 PO release ayyindi, 18th ki vastundi ani vendor cheppadu
+11/11/26, 10:42 am - Ramesh Reddy: 👍
+18/11/26, 5:05 pm - Venkat Prasad: SP-3005 vachindi, Store C shelf C2 lo pettamu. Stock 1
+18/11/26, 5:06 pm - Lakshmi Devi: 👍👍
+25/11/26, 7:50 am - Lakshmi Devi: AC-2 reading: 85 °C, 7.4 bar, separator dp 0.4 bar. Anni normal
+25/11/26, 7:52 am - Ramesh Reddy: మంచిది 👍 HP-1 oil temp kuda chusava?
+25/11/26, 8:01 am - Lakshmi Devi: HP-1 oil temp 47 °C, level max ki daggara undi. <Media omitted>

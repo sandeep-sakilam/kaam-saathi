@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     port: int = 8080
     log_level: str = "INFO"
 
+    # Database: SQLite file by default; PostgreSQL / Cloud SQL via DATABASE_URL.
+    database_url: str = "sqlite:///./data/kaam_saathi.db"
+    seed_demo: bool = True
+
     # Gemini
     gemini_api_key: str = Field(default="", repr=False)
 

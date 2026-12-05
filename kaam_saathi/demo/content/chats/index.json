@@ -1,0 +1,49 @@
+[
+  {
+    "id": "CHAT-LINE3",
+    "file": "chat-line3-maintenance.txt",
+    "type": "chat",
+    "title": "WhatsApp: Line 3 Maintenance",
+    "language": "hi-en",
+    "machine_id": null,
+    "owner": "Ramesh Reddy",
+    "roles": {
+      "Ramesh Reddy": "senior technician",
+      "Imran Shaikh": "technician",
+      "Suresh Yadav": "technician",
+      "Anitha Rao": "shift supervisor",
+      "Venkat Prasad": "maintenance planner"
+    }
+  },
+  {
+    "id": "CHAT-UTILITIES",
+    "file": "chat-utilities.txt",
+    "type": "chat",
+    "title": "WhatsApp: Utilities Team",
+    "language": "te-en",
+    "machine_id": null,
+    "owner": "Ramesh Reddy",
+    "roles": {
+      "Ramesh Reddy": "senior technician",
+      "Lakshmi Devi": "technician",
+      "Suresh Yadav": "technician",
+      "Anitha Rao": "shift supervisor",
+      "Venkat Prasad": "maintenance planner"
+    }
+  },
+  {
+    "id": "CHAT-LINE2",
+    "file": "chat-line2-tamil.txt",
+    "type": "chat",
+    "title": "WhatsApp: Line 2 Team",
+    "language": "ta-en",
+    "machine_id": null,
+    "owner": "Murugan K",
+    "roles": {
+      "Murugan K": "senior technician",
+      "Suresh Yadav": "technician",
+      "Anitha Rao": "shift supervisor",
+      "Venkat Prasad": "maintenance planner"
+    }
+  }
+]

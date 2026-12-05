@@ -1,0 +1,50 @@
+12/10/26, 8:00 am - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+12/10/26, 8:02 am - Anitha Rao created group "Line 3 Maintenance"
+12/10/26, 8:05 am - Anitha Rao: Good morning all. Line 3 ke saare maintenance updates ab isi group mein daalo. Breakdown ho toh CMMS ticket bhi zaroor banao, sirf WhatsApp pe mat chhodo
+12/10/26, 8:07 am - Ramesh Reddy: Ok madam 👍
+12/10/26, 8:09 am - Imran Shaikh: ok
+12/10/26, 2:48 pm - Imran Shaikh: Shift handover: P-301 normal, pressure 3.3 bar, vibration 2.4. Strainer Monday ko saaf kiya tha. L-14 pe coolant thoda kam tha, top up kar diya
+12/10/26, 2:51 pm - Suresh Yadav: noted bhai
+14/10/26, 10:12 am - Venkat Prasad: P-301 ka quarterly vibration reading is hafte lena hai. Imran, Thursday tak de dena
+14/10/26, 10:20 am - Imran Shaikh: Ji sir, Thursday first shift mein le lunga
+16/10/26, 11:35 am - Imran Shaikh: P-301 readings: DE H 2.3, DE V 1.9, axial 1.6 mm/s. NDE sab 2 ke neeche. Bearing temp 49 °C. Sab normal
+16/10/26, 11:37 am - Venkat Prasad: 👍 CMMS mein PM close kar do
+21/10/26, 4:15 pm - Suresh Yadav: Line 3 ki chai machine phir band hai 😅 koi electrician ko bolo
+21/10/26, 4:16 pm - Imran Shaikh: Bhai ye maintenance group hai, chai machine admin ka kaam hai 😂
+21/10/26, 4:18 pm - Suresh Yadav: chai bhi maintenance hi hai bhai, bina chai ke kuch nahi chalta
+27/10/26, 9:05 am - Venkat Prasad: P-301 motor ka terminal box jal gaya tha, motor contractor ke workshop bhej rahe hain. Aaj standby pump se chalana. Kal tak wapas aayega
+27/10/26, 9:08 am - Ramesh Reddy: Standby pump pe flow kam hai, operators ko bata do feed thoda kam rakhe
+29/10/26, 6:40 pm - Venkat Prasad: Motor wapas aa gaya, contractor ne fit kar diya hai. Kal subah run karke dekh lena
+30/10/26, 9:52 am - Imran Shaikh: P-301 pe E-42 aa gaya bhai, vibration 5.9 dikha raha. Kal hi motor lagaya tha
+30/10/26, 9:54 am - Imran Shaikh: IMG-20261030-WA0003.jpg (file attached)
+Photo: vibration meter screen showing 5.9 mm/s at the coupling end, axial direction
+30/10/26, 9:58 am - Ramesh Reddy: Seal ya impeller mat kholna abhi. Motor abhi lagaya hai toh pehle alignment check karo. Main aa raha hoon
+30/10/26, 11:34 am - Ramesh Reddy: Done. Misalignment 0.22 mm tha, contractor ne bina align kiye tight kar diya tha. Laser se 0.04 mm tak laaya, rear feet mein 0.15 shim dala. Vibration ab 2.2. Ticket #1219
+30/10/26, 11:36 am - Anitha Rao: Thanks Ramesh. Venkat, contractor ko bolo next time alignment report ke bina handover nahi lenge
+30/10/26, 11:40 am - Venkat Prasad: Ji madam, mail kar deta hoon
+02/11/26, 7:15 am - Suresh Yadav: Aaj main Line 2 pe hoon, CV-5 ka kaam hai. Line 3 Imran dekhega
+02/11/26, 7:16 am - Imran Shaikh: ok bhai
+05/11/26, 3:02 pm - Imran Shaikh: <Media omitted>
+05/11/26, 3:03 pm - Imran Shaikh: Sump ka level video hai, weekend se pehle top up karna padega warna Monday ko phir air lock hoga jaise September mein hua tha
+05/11/26, 3:10 pm - Venkat Prasad: Coolant concentrate 2 drum aa gaye hain store mein. Saturday second shift mein top up kar dena
+09/11/26, 8:30 am - Anitha Rao: Diwali ke baad sab ka swagat 🪔 Aaj se full production, koi pending breakdown ho toh abhi batao
+09/11/26, 8:34 am - Imran Shaikh: Line 3 sab clear madam
+12/11/26, 9:20 pm - Imran Shaikh: Bhai P-301 pe aaj shaam phir vibration thoda badh raha tha, 4.1 tak gaya. Abhi E-42 nahi aaya. Dial gauge se alignment dekh loon kya?
+12/11/26, 9:38 pm - Imran Shaikh: IMG-20261112-WA0007.jpg (file attached)
+Photo: dial gauge clamped on the P-301 coupling, needle near 0.10 mm, guard removed and kept on the floor
+12/11/26, 9:41 pm - Ramesh Reddy: Dial gauge mat use karo P-301 pe, coupling chhota hai aur reading galat aati hai. Laser alignment tool use karo, Store A ke cupboard mein rakha hai. Chabi store keeper ke paas hoti hai, register mein entry karke lena
+12/11/26, 9:43 pm - Ramesh Reddy: Aur yaad rakho: E-42 aaye aur bearing ya seal abhi change hua hai toh pehle impeller bhi dekho, #1182 jaisa case. Wahan bearing badla tha phir bhi 2 hafte mein vibration 6.8 aa gaya tha, impeller ke vanes ghis gaye the
+12/11/26, 9:45 pm - Imran Shaikh: Samjha bhai. Night shift mein store keeper nahi hota, kal subah laser se karta hoon
+12/11/26, 9:46 pm - Ramesh Reddy: Haan theek hai. Tab tak guard wapas laga do, bina guard ke mat chalana ⚠️
+12/11/26, 9:47 pm - Imran Shaikh: ok bhai, laga diya
+13/11/26, 10:25 am - Imran Shaikh: Laser se dekha, 0.03 mm hai, alignment theek hai. Vibration 2.5 pe aa gaya, shayad kal sump level kam tha. Monitor kar raha hoon
+13/11/26, 10:27 am - Ramesh Reddy: 👍 kuch bhi ho toh readings daalte rehna
+18/11/26, 9:35 pm - Imran Shaikh: P-301 E-08 trip, current 15.6 A. Coupling ke paas se khat khat awaaz aa rahi hai
+18/11/26, 9:37 pm - Ramesh Reddy: Spider element dekho, SP-1005 Store A bin A21 mein hai. Main 15 min mein pahunchta hoon
+18/11/26, 11:22 pm - Ramesh Reddy: Spider toota hua tha, badal diya. Laser se alignment phir check kiya 0.03 mm, bearings theek. Current 13.0 A. Ticket #1236
+18/11/26, 11:24 pm - Anitha Rao: Good job both 👏 Ramesh, kal aaram se aana
+19/11/26, 8:10 am - Venkat Prasad: SP-1005 ab 2 bache hain, reorder level 2 hai. Order daal diya hai
+24/11/26, 2:55 pm - Suresh Yadav: shift handover: P-301 ok, 3.2 bar. L-14 coolant nozzle ek toota tha, badal diya. Chai machine bhi theek ho gayi 😄
+24/11/26, 2:57 pm - Imran Shaikh: finally 😂 ok bhai
+28/11/26, 11:05 am - Venkat Prasad: अगले हफ्ते P-301 का seal kit SP-1001 का stock check करना है, 2 बचे हैं। कोई planned seal change हो तो बता देना
+28/11/26, 11:12 am - Ramesh Reddy: Abhi koi planned nahi hai sir. Seal September mein badla tha (#1203), theek chal raha hai

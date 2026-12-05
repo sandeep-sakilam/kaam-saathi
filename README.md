@@ -29,3 +29,17 @@ Configuration is by environment variables; see [`.env.example`](.env.example). E
 | --- | --- |
 | `/` | Technician app |
 | `/health` | Liveness, version, commit SHA, mode |
+
+## Demo plant
+
+A fictional MSME, **Sri Venkateswara Precision Components, Plant 1, Hyderabad** ("Demo data" everywhere): six machines (`P-301` coolant pump, `L-12` CNC lathe, `AC-2` screw compressor, `CV-5` conveyor, `HP-1` hydraulic press, `IM-4` injection moulding machine), 32 spares with stock and prices, and multi-source knowledge under `kaam_saathi/demo/content/`:
+
+| Source | Count | Languages |
+| --- | --- | --- |
+| Manuals (Markdown + one real PDF) | 6 | English |
+| SOPs (lock-out/tag-out for every machine, procedures, policy) | 8 | English, Hindi |
+| Past CMMS tickets with time-to-fix | 30 | English, Hinglish, Tenglish |
+| Maintenance wiki | 5 | English, Telugu, Hindi, Tamil |
+| WhatsApp team chat exports | 3 | Hinglish, Tenglish, Tanglish |
+
+The database is seeded only when empty; `POST /api/demo/reset` (the "Reset demo" button) restores the scripted state.
