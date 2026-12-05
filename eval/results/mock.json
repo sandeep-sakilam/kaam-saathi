@@ -1,7 +1,7 @@
 {
   "mode": "mock",
-  "date": "2026-12-05T14:43:03+00:00",
-  "sha": "9e14979e0b2261d63451b833cd3dba01c5719816",
+  "date": "2026-12-05T15:23:05+00:00",
+  "sha": "fca4c3de0815e08ea779180c6f1c16c4577f8a26",
   "models": {
     "live": "mock (scripted brain)",
     "text": "mock",
@@ -476,8 +476,8 @@
     "completion_rate": 1.0,
     "correct_citation_rate": 1.0,
     "turns": 35,
-    "latency_median_ms": 10,
-    "latency_p90_ms": 14,
+    "latency_median_ms": 8,
+    "latency_p90_ms": 13,
     "results": [
       {
         "id": "S01",
@@ -553,9 +553,9 @@
         "correct_citation": true,
         "failures": [],
         "latencies_ms": [
-          12
+          18
         ],
-        "time_to_cited_fix_s": 64.4,
+        "time_to_cited_fix_s": 64.5,
         "time_to_work_order_s": null,
         "turns": [
           {
@@ -573,7 +573,7 @@
             ],
             "found": true,
             "reply": "Safety first: Identify. Check asset tag CV-5 at the head end and on MCC-2 feeder F11.; Isolate. Switch the local isolator at the head end to OFF, then MCC-2 feeder F11 to OFF.…; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO CV-5: Steps)\nE-1: E1 Belt misalignment detected by tracking sensor: adjust tail pulley and idlers Check which side tripped on the",
-            "latency_ms": 12,
+            "latency_ms": 18,
             "statuses": []
           }
         ]
@@ -619,8 +619,8 @@
         "correct_citation": true,
         "failures": [],
         "latencies_ms": [
-          12,
-          9
+          13,
+          5
         ],
         "time_to_cited_fix_s": 53.8,
         "time_to_work_order_s": null,
@@ -640,7 +640,7 @@
             ],
             "found": true,
             "reply": "Pehle safety: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-55: E-55 Seal leak detected by moisture sensor: replace mechanical seal Inspect the seal drai",
-            "latency_ms": 12,
+            "latency_ms": 13,
             "statuses": []
           },
           {
@@ -651,7 +651,7 @@
             "cites": [],
             "found": null,
             "reply": "Mechanical seal kit (DP-CF 65-200) SP-1001 Store B, rack B2 mein hai: 2 available, ₹6,200 per piece.\nIske saath work order bana doon?\n",
-            "latency_ms": 9,
+            "latency_ms": 5,
             "statuses": []
           }
         ]
@@ -666,8 +666,8 @@
         "latencies_ms": [
           12,
           5,
-          10,
-          8
+          8,
+          7
         ],
         "time_to_cited_fix_s": 58.9,
         "time_to_work_order_s": 100.7,
@@ -709,7 +709,7 @@
             "cites": [],
             "found": null,
             "reply": "Main yeh karunga: Create work order on P-301 (Line 3 coolant pump) for E-42: E-42: High vibration: check mechanical seal and impeller, verify alignment, reserving Mechanical seal kit (DP-CF 65-200) SP-1001 ×1 (₹6,200, Store B, rack B2). Iske liye supervisor approval chahiye, kyunki Mechanical seal kit (DP-CF 65-200) (SP-1001) costs ₹6,200, over ₹5,000. Confirm karne ke liye haan boliye.\n",
-            "latency_ms": 10,
+            "latency_ms": 8,
             "statuses": [
               "proposed"
             ]
@@ -722,7 +722,7 @@
             "cites": [],
             "found": null,
             "reply": "Supervisor ko approval ke liye bhej diya. Faisla aate hi bataunga.\n",
-            "latency_ms": 8,
+            "latency_ms": 7,
             "statuses": [
               "waiting_approval"
             ]
@@ -748,10 +748,10 @@
         "correct_citation": true,
         "failures": [],
         "latencies_ms": [
-          18,
-          6,
-          11,
-          7
+          13,
+          5,
+          8,
+          8
         ],
         "time_to_cited_fix_s": 58.9,
         "time_to_work_order_s": null,
@@ -771,7 +771,7 @@
             ],
             "found": true,
             "reply": "Pehle safety: Identify. Confirm the asset tag P-301 on the pump and on the MCC-3 feeder F7 door. Check…; Shut down. Close the discharge valve DV-301 to one quarter and stop the pump from the…; Isolate. Switch MCC-3 feeder F7 to OFF. Close discharge valve DV-301 and suction valve… (SOP LOTO P-301: Steps)\nE-42: Rising vibration seal damage, impeller imbalance or erosion, misalignment, worn bearings ",
-            "latency_ms": 18,
+            "latency_ms": 13,
             "statuses": []
           },
           {
@@ -782,7 +782,7 @@
             "cites": [],
             "found": null,
             "reply": "Mechanical seal kit (DP-CF 65-200) SP-1001 Store B, rack B2 mein hai: 2 available, ₹6,200 per piece.\nIske saath work order bana doon?\n",
-            "latency_ms": 6,
+            "latency_ms": 5,
             "statuses": []
           },
           {
@@ -793,7 +793,7 @@
             "cites": [],
             "found": null,
             "reply": "Main yeh karunga: Create work order on P-301 (Line 3 coolant pump) for E-42: E-42: High vibration: check mechanical seal and impeller, verify alignment, reserving Mechanical seal kit (DP-CF 65-200) SP-1001 ×1 (₹6,200, Store B, rack B2). Iske liye supervisor approval chahiye, kyunki Mechanical seal kit (DP-CF 65-200) (SP-1001) costs ₹6,200, over ₹5,000. Confirm karne ke liye haan boliye.\n",
-            "latency_ms": 11,
+            "latency_ms": 8,
             "statuses": [
               "proposed"
             ]
@@ -806,7 +806,7 @@
             "cites": [],
             "found": null,
             "reply": "Supervisor ko approval ke liye bhej diya. Faisla aate hi bataunga.\n",
-            "latency_ms": 7,
+            "latency_ms": 8,
             "statuses": [
               "waiting_approval"
             ]
@@ -833,7 +833,7 @@
         "failures": [],
         "latencies_ms": [
           12,
-          8,
+          7,
           5,
           6
         ],
@@ -866,7 +866,7 @@
             "cites": [],
             "found": null,
             "reply": "Main yeh karunga: Create work order on CV-5 (Conveyor 5) for E3: E3: Drive motor overload / jam: clear jam, check gear motor, line stop 60 min. Iske liye supervisor approval chahiye, kyunki line stop of 60 min, over 30 min. Confirm karne ke liye haan boliye.\n",
-            "latency_ms": 8,
+            "latency_ms": 7,
             "statuses": [
               "proposed"
             ]
@@ -892,7 +892,7 @@
             ],
             "cites": [],
             "found": null,
-            "reply": "Ho gaya. A-8EXN WO-33. Galti ho toh do minute mein undo boliye.\n",
+            "reply": "Ho gaya. A-GMVB WO-33. Galti ho toh do minute mein undo boliye.\n",
             "latency_ms": 6,
             "statuses": [
               "confirmed"
@@ -908,9 +908,9 @@
         "correct_citation": true,
         "failures": [],
         "latencies_ms": [
-          17,
-          9,
+          13,
           7,
+          6,
           5
         ],
         "time_to_cited_fix_s": 61.3,
@@ -931,7 +931,7 @@
             ],
             "found": true,
             "reply": "Safety first: Identify. Check asset tag L-12 on the machine and on MCC-1 feeder F3. Review the energy…; Isolate. Switch the main isolator Q1 to OFF. Switch MCC-1 feeder F3 to OFF.; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO L-12: Steps)\nAL-2045: Part slips in chuck low chuck pressure, worn jaws check AL-2045 steps, replace jaws SP-2002 (Manual L-12",
-            "latency_ms": 17,
+            "latency_ms": 13,
             "statuses": []
           },
           {
@@ -942,7 +942,7 @@
             "cites": [],
             "found": null,
             "reply": "Main yeh karunga: Create work order on L-12 (CNC lathe 12) for AL-2045: AL-2045: Hydraulic chuck pressure low: check pressure setting and cylinder seals. Confirm karne ke liye haan boliye.\n",
-            "latency_ms": 9,
+            "latency_ms": 7,
             "statuses": [
               "proposed"
             ]
@@ -954,8 +954,8 @@
             ],
             "cites": [],
             "found": null,
-            "reply": "Ho gaya. A-B8Q6 WO-33. Galti ho toh do minute mein undo boliye.\n",
-            "latency_ms": 7,
+            "reply": "Ho gaya. A-KVN2 WO-33. Galti ho toh do minute mein undo boliye.\n",
+            "latency_ms": 6,
             "statuses": [
               "confirmed"
             ]
@@ -984,7 +984,7 @@
         "failures": [],
         "latencies_ms": [
           13,
-          6
+          7
         ],
         "time_to_cited_fix_s": 58.0,
         "time_to_work_order_s": null,
@@ -1015,7 +1015,7 @@
             "cites": [],
             "found": null,
             "reply": "That part is not available in the store.\n",
-            "latency_ms": 6,
+            "latency_ms": 7,
             "statuses": []
           }
         ]
@@ -1028,7 +1028,7 @@
         "correct_citation": true,
         "failures": [],
         "latencies_ms": [
-          12,
+          13,
           6,
           6
         ],
@@ -1050,7 +1050,7 @@
             ],
             "found": true,
             "reply": "Safety first: Identify. Check asset tag CV-5 at the head end and on MCC-2 feeder F11.; Isolate. Switch the local isolator at the head end to OFF, then MCC-2 feeder F11 to OFF.…; Lock and tag. Each worker fits a personal padlock and danger tag from padlock set… (SOP LOTO CV-5: Steps)\nSame fault before, Ticket #1224: Pull-cord ki rassi packing trolley ke wheel mein phas ke tight ho gayi thi, isliye…",
-            "latency_ms": 12,
+            "latency_ms": 13,
             "statuses": []
           },
           {
@@ -1073,7 +1073,7 @@
             ],
             "cites": [],
             "found": null,
-            "reply": "Ho gaya. A-VEGE. Galti ho toh do minute mein undo boliye.\n",
+            "reply": "Ho gaya. A-2A6U. Galti ho toh do minute mein undo boliye.\n",
             "latency_ms": 6,
             "statuses": [
               "confirmed"
@@ -1089,7 +1089,7 @@
         "correct_citation": true,
         "failures": [],
         "latencies_ms": [
-          12,
+          13,
           4
         ],
         "time_to_cited_fix_s": 38.8,
@@ -1110,7 +1110,7 @@
             ],
             "found": true,
             "reply": "Safety first: Identify. Check asset tag IM-4 on the machine and on MCC-M feeder F4.; Shut down. Finish the cycle, close the hopper slide, retract the injection unit, close…; Isolate. Switch the main isolator to OFF, then MCC-M feeder F4 to OFF. Close cooling… (SOP LOTO IM-4: Steps)\nSame fault before, Ticket #1158: Heater band zone 3 open circuit: infinite resistance against normal 38 ohm. Thermoco",
-            "latency_ms": 12,
+            "latency_ms": 13,
             "statuses": []
           },
           {
@@ -1135,7 +1135,7 @@
         "failures": [],
         "latencies_ms": [
           13,
-          8
+          6
         ],
         "time_to_cited_fix_s": 60.4,
         "time_to_work_order_s": null,
@@ -1166,7 +1166,7 @@
             "cites": [],
             "found": null,
             "reply": "P-301: last repair 18 Nov 2026, E-08 P-301 motor overload, coupling spider cracked, took 90 minutes. Most frequent fault: E-42.\n",
-            "latency_ms": 8,
+            "latency_ms": 6,
             "statuses": []
           }
         ]
@@ -1206,8 +1206,8 @@
         "failures": [],
         "latencies_ms": [
           13,
-          10,
-          7
+          9,
+          6
         ],
         "time_to_cited_fix_s": 41.2,
         "time_to_work_order_s": 57.4,
@@ -1238,7 +1238,7 @@
             "cites": [],
             "found": null,
             "reply": "நான் இதைச் செய்வேன்: Create work order on CV-5 (Conveyor 5) for E3: E3: Drive motor overload / jam: clear jam, check gear motor. உறுதி செய்ய ஆமா சொல்லுங்க.\n",
-            "latency_ms": 10,
+            "latency_ms": 9,
             "statuses": [
               "proposed"
             ]
@@ -1250,8 +1250,8 @@
             ],
             "cites": [],
             "found": null,
-            "reply": "முடிஞ்சது. A-AKGY WO-33. தவறு என்றால் இரண்டு நிமிடத்தில் undo சொல்லுங்க.\n",
-            "latency_ms": 7,
+            "reply": "முடிஞ்சது. A-WCAK WO-33. தவறு என்றால் இரண்டு நிமிடத்தில் undo சொல்லுங்க.\n",
+            "latency_ms": 6,
             "statuses": [
               "confirmed"
             ]
@@ -1310,5 +1310,5 @@
     "by_purpose": {},
     "stopped": null
   },
-  "seconds": 13.4
+  "seconds": 12.6
 }

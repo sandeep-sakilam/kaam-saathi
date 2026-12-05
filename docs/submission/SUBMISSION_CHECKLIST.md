@@ -44,4 +44,5 @@ curl -s "https://www.youtube.com/oembed?url=<youtube-url>&format=json" | head -c
 
 - The deck and texts mention only what is merged and working.
 - Gemini Enterprise wording stays at "built with ADK, deployed on Vertex AI Agent Engine, ready to register in Gemini Enterprise" until registration is confirmed. After that, rebuild the deck with `GE_REGISTERED_CONFIRMED=1`.
+- Before you say "deployed on Vertex AI Agent Engine", run `scripts/deploy_agent_engine.py` and check the agent with `--ask` (see `docs/GEMINI_ENTERPRISE.md`). If you do not deploy it, change that phrase in `PROTOTYPE_BRIEF.txt`, `POSTS.md` and the deck to "built with ADK, ready to deploy on Vertex AI Agent Engine".
 - Mock evaluation numbers are never presented as Gemini results.
