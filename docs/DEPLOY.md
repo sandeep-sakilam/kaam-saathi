@@ -57,6 +57,24 @@ gcloud secrets add-iam-policy-binding gemini-api-key \
 To rotate the key later, use `gcloud secrets versions add gemini-api-key --data-file=-` the
 same way. Cloud Run reads `latest` at each new revision.
 
+### 3b. Or: Gemini through Vertex AI (Google Cloud credits)
+
+The API key bills AI Studio (prepaid credits there). To bill the project's Cloud Billing
+account instead, where Google Cloud credits apply, let the service call Vertex AI with its
+own identity. No key is needed:
+
+```bash
+gcloud services enable aiplatform.googleapis.com
+gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$RUN_SA" \
+  --role=roles/aiplatform.user --condition=None
+gcloud run services update "$SERVICE" --region="$REGION" \
+  --update-env-vars=GEMINI_VERTEX_PROJECT=$PROJECT,GEMINI_VERTEX_LOCATION=global
+```
+
+Set `GEMINI_LIVE_LOCATION` (for example `us-central1`) if the Live model is not served from
+`global`, and the `GEMINI_*_MODEL` variables if Vertex AI names the models differently.
+`/api/status` shows `"backend": "vertex-ai"`.
+
 ## 4. First deploy (sets every service option once)
 
 This deploy builds from source with Cloud Build, using the Dockerfile and no BuildKit. It sets

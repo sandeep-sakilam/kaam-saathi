@@ -14,6 +14,7 @@ from typing import Protocol
 
 import numpy as np
 
+from kaam_saathi.gemini.client import VertexTarget, make_client
 from kaam_saathi.knowledge.glossary import canonical_terms
 from kaam_saathi.knowledge.text import normalise, tokenize
 
@@ -99,10 +100,10 @@ class GeminiEmbedder:
     BATCH = 50
     COOLDOWN_S = 300
 
-    def __init__(self, api_key: str, model: str, dim: int = 768) -> None:
-        from google import genai
-
-        self.client = genai.Client(api_key=api_key)
+    def __init__(
+        self, api_key: str, model: str, dim: int = 768, vertex: VertexTarget | None = None
+    ) -> None:
+        self.client = make_client(api_key, vertex)
         self.model = model
         self.dim = dim
         self.name = f"{model}@{dim}"

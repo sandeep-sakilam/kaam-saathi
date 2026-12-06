@@ -20,7 +20,11 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite://")
 
 
 def make_settings(**overrides: object) -> Settings:
-    base: dict[str, object] = {"gemini_api_key": "", "database_url": TEST_DATABASE_URL}
+    base: dict[str, object] = {
+        "gemini_api_key": "",
+        "gemini_vertex_project": "",
+        "database_url": TEST_DATABASE_URL,
+    }
     base.update(overrides)
     return Settings(**base)  # type: ignore[arg-type]
 

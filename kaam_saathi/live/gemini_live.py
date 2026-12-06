@@ -14,6 +14,7 @@ import logging
 from collections.abc import AsyncIterator
 from typing import Any
 
+from kaam_saathi.gemini.client import VertexTarget, make_client
 from kaam_saathi.live.adapter import LiveConfig
 from kaam_saathi.live.events import (
     AudioOut,
@@ -195,10 +196,10 @@ class GeminiLiveAdapter:
         tool_behavior: str = "BLOCKING",
         language_code: str = "",
         api_version: str = "v1beta",
+        vertex: VertexTarget | None = None,
     ) -> None:
-        from google import genai
-
-        self.client = genai.Client(api_key=api_key, http_options={"api_version": api_version})
+        # Vertex AI picks its own API version for Live; the key path pins v1beta.
+        self.client = make_client(api_key, vertex, "" if vertex else api_version)
         self.model = model
         self.voice = voice
         self.tool_behavior = tool_behavior

@@ -35,3 +35,5 @@
 
 - [x] Reset demo after a photo is attached (fix, sandeep-sakilam/kaam-saathi#25)
 - [x] Hands-free keeps listening between sessions and keeps the screen awake (feat/hands-free-resume)
+- [x] Search keeps answering when Gemini credits run out (fix, sandeep-sakilam/kaam-saathi#27)
+- [x] Optional Gemini through Vertex AI, billed to the Cloud Billing account (feat/gemini-on-vertex)
