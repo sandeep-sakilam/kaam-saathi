@@ -111,3 +111,20 @@ def test_plant_api(client: TestClient) -> None:
     seal = next(x for x in spares if x["id"] == "SP-1001")
     assert seal["unit_price_rupees"] == 6200
     assert client.post("/api/demo/reset").json() == {"status": "reset"}
+
+
+def test_reset_after_a_photo_is_attached(client: TestClient) -> None:
+    """Reset demo must also clear work-order photos (they reference work orders)."""
+    from kaam_saathi.vision import DEMO_DIR
+
+    wo = client.get("/api/work-orders").json()[0]
+    photo = (DEMO_DIR / "error-display-p301.png").read_bytes()
+    res = client.post(
+        f"/api/work-orders/{wo['id']}/photos",
+        params={"caption": "Photo: E-42 on P-301"},
+        content=photo,
+        headers={"Content-Type": "image/png"},
+    )
+    assert res.status_code == 201
+    assert client.post("/api/demo/reset").json() == {"status": "reset"}
+    assert all(not w["photos"] for w in client.get("/api/work-orders").json())

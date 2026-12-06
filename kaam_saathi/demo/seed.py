@@ -161,6 +161,7 @@ def seed_if_empty(db: Database) -> bool:
 
 # Tables cleared by "Reset demo", children first. Sessions and events are kept for metrics.
 RESET_TABLES: tuple[type[m.Base], ...] = (
+    m.WorkOrderPhoto,
     m.Approval,
     m.ProposedAction,
     m.Escalation,
