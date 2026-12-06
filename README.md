@@ -266,7 +266,7 @@ The public link can be shared with judges without running up the Gemini bill:
 ## Gemini Enterprise desk agent
 
 **Kaam-Saathi Desk** (`agent/kaam_saathi_desk/`) serves engineers and managers:
-- built with ADK, deployed on Vertex AI Agent Engine, ready to register in Gemini Enterprise;
+- built with ADK, ready to deploy on Vertex AI Agent Engine and register in Gemini Enterprise;
 - the same knowledge engine and plant data as the voice agent, through six read-only tools: knowledge search, fault trends, machine history, open approvals, spares below reorder level, and recent fixes;
 - it answers questions such as "Which machines had the most E-42 faults this month and what fixed them?" with cited tickets.
 
