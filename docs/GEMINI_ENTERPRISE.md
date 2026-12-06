@@ -3,7 +3,7 @@
 Technicians talk to Kaam-Saathi by voice on the floor. Engineers, maintenance managers and supervisors use the **same knowledge and plant data** from their desk, through **Kaam-Saathi Desk**:
 
 - built with the Agent Development Kit (ADK);
-- deployed on Vertex AI Agent Engine;
+- ready to deploy on Vertex AI Agent Engine;
 - ready to register in Gemini Enterprise.
 
 | Piece | Where |
