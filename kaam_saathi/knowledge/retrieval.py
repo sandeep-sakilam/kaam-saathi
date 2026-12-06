@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -11,6 +12,8 @@ from kaam_saathi.knowledge.bm25 import BM25
 from kaam_saathi.knowledge.embeddings import Embedder
 from kaam_saathi.knowledge.glossary import expand
 from kaam_saathi.knowledge.text import STOPWORDS, code_key, find_codes, tokenize
+
+log = logging.getLogger(__name__)
 
 RRF_K = 60
 
@@ -157,8 +160,14 @@ class HybridRetriever:
             s = scores * weights
             rankings.append([int(i) for i in np.argsort(-s)[:50] if s[i] > 0])
         dense_best = np.zeros(n, dtype=np.float32)
-        for variant in q.variants():
-            qv = self.embedder.embed_query(variant)
+        # No chunk embedded yet (or embeddings down): lexical only, with no request made.
+        variants = q.variants() if self.matrix.any() else []
+        for variant in variants:
+            try:
+                qv = self.embedder.embed_query(variant)
+            except Exception as exc:  # never fail a search because embeddings are down
+                log.warning("query embedding failed, lexical results only: %s", exc)
+                break
             sims = self.matrix @ qv
             dense_best = np.maximum(dense_best, sims)
             s = sims * weights
