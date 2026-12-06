@@ -121,6 +121,7 @@ WebSocket protocol. The client sends binary frames of mic audio, plus JSON messa
 `/` is a plain HTML/CSS/JavaScript page (no build step) made for a phone on the floor:
 
 - **Talk:** one large push-to-talk button (or hold the space bar), plus a hands-free mode. The microphone opens with the browser's noise suppression, echo cancellation and auto gain. An AudioWorklet (`static/js/pcm-worklet.js`) sends 16 kHz PCM16. Reply audio plays at 24 kHz, and pressing talk while it plays interrupts it.
+- **Hands-free on the floor:** for technicians whose hands are busy or dirty. Once switched on, the phone keeps listening between questions. When a session ends (90 s of silence or the 10-minute limit), the microphone stays open on the phone and nothing is sent. When the technician speaks again, a new session starts on its own, and the audio kept while it connects (from about 1.5 s before they spoke) is sent first, so the question's first words are not lost. The screen is kept awake (Screen Wake Lock) so the phone does not lock mid-job. If noise opens three sessions in a row with no question, hands-free switches itself off and says so, which bounds the cost of a loud floor.
 - **Live transcript** with the detected language (Hindi, Hinglish, Telugu, Tenglish, Tamil, Tanglish, English).
 - **Citation chips** open the source passage in its original language, with on-demand translation. Safety sources are marked.
 - **Action cards** show each action through its states: proposed → waiting for supervisor / done → approved / rejected / undone, plus replaced, expired and withdrawn. They have Yes/No buttons and an Undo countdown (2 minutes).
@@ -129,7 +130,7 @@ WebSocket protocol. The client sends binary frames of mic audio, plus JSON messa
 - **Other controls:** machine selector, speech-language selector, voice replies on/off, and Reset demo.
 - **Scripted demo mode** (no key, or chosen with the "Scripted demo" switch when a key is set): example phrases in Hindi, Telugu, Tamil and English, quick replies, typed input, browser speech recognition and speech synthesis. It uses the same tools and cards.
 
-Browser tests: `make e2e` (Playwright + Chromium) covers the E-42 scenario with approval, rejection and undo, the correction, an interruption, Reset demo, the phone layout, and a photo read, confirmed, searched and attached to a work order.
+Browser tests: `make e2e` (Playwright + Chromium) covers the E-42 scenario with approval, rejection and undo, the correction, an interruption, Reset demo, the phone layout, and a photo read, confirmed, searched and attached to a work order. `tests/e2e/test_hands_free.py` covers hands-free surviving the silence limit, in scripted mode against the server and in live mode against a fake live socket and a synthetic microphone.
 
 ### Photos (multimodal)
 

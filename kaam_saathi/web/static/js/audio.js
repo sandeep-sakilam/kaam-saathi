@@ -46,6 +46,56 @@ export class Mic {
   }
 }
 
+/** RMS of a PCM16 frame (ArrayBuffer), on the same scale as the server's SPEECH_RMS. */
+export function rms(buf) {
+  const a = new Int16Array(buf);
+  if (!a.length) return 0;
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += a[i] * a[i];
+  return Math.sqrt(sum / a.length);
+}
+
+/**
+ * Hands-free between live sessions: the microphone stays open on the phone, nothing is sent,
+ * and the last ~1.5 s of audio is kept. `push` returns true once someone has been speaking
+ * for about 0.2 s; from then on every frame is kept (up to ~10 s) until `drain`, so the
+ * question's first words reach the new session while it connects.
+ */
+export class SpeechGate {
+  constructor({ threshold = 500, minFrames = 10, preRollFrames = 75, maxFrames = 500 } = {}) {
+    this.threshold = threshold; // PCM16 RMS, as the server's voice-activity check
+    this.minFrames = minFrames; // 20 ms frames of voice before it counts as speech
+    this.preRollFrames = preRollFrames;
+    this.maxFrames = maxFrames;
+    this.reset();
+  }
+
+  reset() {
+    this.frames = [];
+    this.voiced = 0;
+    this.triggered = false;
+  }
+
+  push(pcm) {
+    this.frames.push(pcm);
+    const cap = this.triggered ? this.maxFrames : this.preRollFrames;
+    while (this.frames.length > cap) this.frames.shift();
+    if (this.triggered) return false;
+    this.voiced = rms(pcm) > this.threshold ? this.voiced + 1 : Math.max(0, this.voiced - 1);
+    if (this.voiced >= this.minFrames) {
+      this.triggered = true;
+      return true;
+    }
+    return false;
+  }
+
+  drain() {
+    const frames = this.frames;
+    this.reset();
+    return frames;
+  }
+}
+
 export class Player {
   constructor() {
     this.ctx = null;

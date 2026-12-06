@@ -30,3 +30,8 @@
 - [x] K17 Evaluation (feat/k17-evaluation)
 - [x] K18 Submission pack (feat/k18-submission-pack)
 - [x] K19 Final review: acceptance map in `docs/ACCEPTANCE.md`, eval and deck refreshed, submission texts updated, fresh-clone check
+
+## After the backlog
+
+- [x] Reset demo after a photo is attached (fix, sandeep-sakilam/kaam-saathi#25)
+- [x] Hands-free keeps listening between sessions and keeps the screen awake (feat/hands-free-resume)

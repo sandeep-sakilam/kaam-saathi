@@ -1,7 +1,7 @@
 // Kaam-Saathi technician app: one WebSocket session per conversation (/ws/live).
 // Live mode: mic audio (16 kHz PCM16) in, reply audio out. Scripted mode: typed text or
 // browser speech recognition in, text replies spoken with browser speech synthesis.
-import { Mic, Player, Recognizer, Speaker } from "./audio.js";
+import { Mic, Player, Recognizer, SpeechGate, Speaker } from "./audio.js";
 
 const $ = (sel) => document.querySelector(sel);
 const app = $("#app");
@@ -14,6 +14,9 @@ const latencySummary = $("#latency-summary");
 const machineSel = $("#machine");
 const langSel = $("#speech-lang");
 const handsFree = $("#hands-free");
+const pttHint = $("#ptt-hint");
+const HINT_PTT = pttHint.textContent;
+const HINT_HANDS_FREE = "Hands-free: just speak. It keeps listening between questions and keeps the screen on. Speak while Kaam-Saathi is talking to interrupt.";
 const forceScripted = $("#force-scripted");
 const voiceOut = $("#voice-out");
 
@@ -64,7 +67,11 @@ const state = {
   attached: new Set(), // work orders the last photo is already attached to
   latencies: [],
   events: [],
+  sessionReady: false,
+  // Hands-free between sessions (live mode): the phone keeps listening and reconnects on speech.
+  resume: { gate: new SpeechGate(), connecting: false, turns: 0, emptyEnds: 0, count: 0 },
 };
+let wakeLock = null;
 
 const mic = new Mic();
 const player = new Player();
@@ -83,6 +90,12 @@ window.KS = {
     return state.mode;
   },
   events: state.events,
+  get wakeLock() {
+    return Boolean(wakeLock);
+  },
+  get resumes() {
+    return state.resume.count;
+  },
 };
 
 // ------------------------------------------------------------------ helpers
@@ -154,8 +167,10 @@ function connect() {
     ws.onclose = () => {
       if (state.ws === ws) {
         state.ws = null;
+        state.sessionReady = false;
         stopTalking(true);
-        setConn("idle", "Not connected");
+        if (handsFree.checked) setConn("idle", "Hands-free: listening");
+        else setConn("idle", "Not connected");
       }
       reject(new Error("closed"));
     };
@@ -469,6 +484,8 @@ function handle(msg) {
     case "ready":
       state.sessionId = msg.session_id;
       state.mode = msg.mode;
+      state.sessionReady = true;
+      state.resume.turns = 0;
       state.outputRate = msg.output_rate || 24000;
       setConn("on", msg.mode === "live" ? `Live · ${msg.model}` : "Scripted demo");
       break;
@@ -551,6 +568,7 @@ function handle(msg) {
       break;
     }
     case "turn_complete":
+      state.resume.turns += 1;
       closeAgent();
       state.user = null;
       scrollDown();
@@ -563,7 +581,15 @@ function handle(msg) {
       break;
     case "session_end": {
       const why = { silence: "no speech for a while", "time limit": "the 10-minute limit was reached" }[msg.reason] || msg.reason;
-      systemNote(`Session ended (${why}). Press talk or type to start a new one.`);
+      if (handsFree.checked) {
+        // A live session opened by noise, with nobody asking anything, counts as empty.
+        const r = state.resume;
+        r.emptyEnds = !isScripted() && msg.reason === "silence" && r.turns === 0 ? r.emptyEnds + 1 : 0;
+        if (r.emptyEnds >= 3) {
+          systemNote(`Session ended (${why}). Hands-free is now off: it kept waking up on noise without a question. Switch it on again when you need it.`, "warn");
+          handsFreeOff();
+        } else systemNote(`Session ended (${why}). Hands-free is still listening: just ask your next question.`);
+      } else systemNote(`Session ended (${why}). Press talk or type to start a new one.`);
       closeAgent();
       if (state.ws) state.ws.close();
       break;
@@ -633,8 +659,56 @@ recognizer.onEnd = (continuous) => {
   if (continuous && handsFree.checked && isScripted()) recognizer.start(langSel.value, true);
 };
 mic.onFrame = (buf) => {
+  const gate = state.resume.gate;
+  if (handsFree.checked && !isScripted() && (gate.triggered || !state.ws || !state.sessionReady)) {
+    resumeOnSpeech(buf);
+    return;
+  }
   if (state.ws && state.ws.readyState === 1) state.ws.send(buf);
 };
+
+/** Hands-free, live mode, no session open: keep listening locally, reconnect when spoken to. */
+function resumeOnSpeech(buf) {
+  const r = state.resume;
+  if (!r.gate.push(buf) || r.connecting) return;
+  r.connecting = true;
+  r.count += 1;
+  setConn("connecting", "Heard you, connecting…");
+  connect()
+    .then(() => {
+      for (const frame of r.gate.drain()) state.ws.send(frame); // the question's first words
+    })
+    .catch(() => {
+      r.gate.reset();
+      setConn("idle", "Hands-free: listening");
+      toast("Could not reconnect. Check the network; hands-free keeps listening.", "error");
+    })
+    .finally(() => {
+      r.connecting = false;
+    });
+}
+
+/** Keep the screen on while hands-free is on, so the phone does not lock mid-job. */
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && "wakeLock" in navigator && document.visibilityState === "visible") {
+      const lock = await navigator.wakeLock.request("screen");
+      wakeLock = lock;
+      lock.addEventListener("release", () => {
+        if (wakeLock === lock) wakeLock = null;
+      });
+    } else if (!on && wakeLock) {
+      const lock = wakeLock;
+      wakeLock = null;
+      await lock.release();
+    }
+  } catch (_) {
+    wakeLock = null; // refused (battery saver, no HTTPS): the screen may still sleep
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (handsFree.checked && document.visibilityState === "visible") keepAwake(true);
+});
 mic.onLevel = (level) => {
   pttBtn.style.setProperty("--level", Math.min(1, level * 2.5).toFixed(2));
 };
@@ -670,14 +744,24 @@ document.addEventListener("keyup", (e) => {
   stopTalking();
 });
 
+function handsFreeOff() {
+  handsFree.checked = false;
+  handsFree.dispatchEvent(new Event("change"));
+}
+
 handsFree.addEventListener("change", async () => {
   if (handsFree.checked) {
     pttLabel.textContent = "Hands-free on";
     pttBtn.classList.add("hands-free");
+    pttHint.textContent = HINT_HANDS_FREE;
+    state.resume.emptyEnds = 0;
+    keepAwake(true);
     player.unlock();
     try {
       await connect();
     } catch (_) {
+      toast("Could not connect to the server. Check the network and switch hands-free on again.", "error");
+      handsFreeOff();
       return;
     }
     if (!isScripted()) {
@@ -686,15 +770,19 @@ handsFree.addEventListener("change", async () => {
         mic.sending = true;
       } catch (err) {
         toast(`Microphone: ${err.message}`, "error");
-        handsFree.checked = false;
+        handsFreeOff();
       }
     } else if (!recognizer.start(langSel.value, true)) {
       toast("Hands-free voice input needs Chrome, Edge or Safari.", "warn");
-      handsFree.checked = false;
+      handsFreeOff();
     }
   } else {
     pttBtn.classList.remove("hands-free");
     pttLabel.textContent = "Hold to talk";
+    pttHint.textContent = HINT_PTT;
+    state.resume.gate.reset();
+    keepAwake(false);
+    if (!state.ws) setConn("idle", "Not connected");
     if (!isScripted()) {
       mic.sending = false;
       send({ type: "audio_end" });
