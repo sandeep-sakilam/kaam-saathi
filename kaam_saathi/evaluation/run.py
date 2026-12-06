@@ -139,9 +139,14 @@ def run_retrieval(
     thr = 1.1
     label_dense = "mock hash embeddings (not semantic)"
     if live:
-        text = GeminiText(settings.gemini_api_key, settings.gemini_text_model)
+        text = GeminiText(
+            settings.gemini_api_key, settings.gemini_text_model, settings.gemini_vertex
+        )
         embedder = GeminiEmbedder(
-            settings.gemini_api_key, settings.gemini_embedding_model, settings.embedding_dim
+            settings.gemini_api_key,
+            settings.gemini_embedding_model,
+            settings.embedding_dim,
+            settings.gemini_vertex,
         )
         thr = settings.dense_threshold
         label_dense = f"Gemini embeddings ({settings.gemini_embedding_model})"
@@ -246,9 +251,9 @@ def run_noise(
             "Run `make eval-live`."
         )
         return out
-    from google import genai
+    from kaam_saathi.gemini.client import make_client
 
-    client = genai.Client(api_key=settings.gemini_api_key)
+    client = make_client(settings.gemini_api_key, settings.gemini_vertex)
     queries = [q for q in rv.load_queries() if not q.negative and not q.cross_only]
     picked: list[rv.Query] = []
     for g in ("hi", "te", "ta"):
@@ -332,7 +337,10 @@ def run_scenarios(
         if not budget.take("eval: embeddings for scenario index (batched)", n):
             return {"mode": mode, "status": f"not run: {budget.stopped}", "results": []}
         emb = GeminiEmbedder(
-            settings.gemini_api_key, settings.gemini_embedding_model, settings.embedding_dim
+            settings.gemini_api_key,
+            settings.gemini_embedding_model,
+            settings.embedding_dim,
+            settings.gemini_vertex,
         )
         _knowledge(template, emb, settings.retriever_name, settings.dense_threshold)
     for scen in sc.SCENARIOS:
@@ -424,7 +432,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     settings = Settings(app_env="test", log_format="text")
     if not args.live:
-        settings = settings.model_copy(update={"gemini_api_key": ""})
+        settings = settings.model_copy(update={"gemini_api_key": "", "gemini_vertex_project": ""})
     elif not settings.gemini_key_set:
         print("make eval-live needs GEMINI_API_KEY (environment or .env).")
         return 2

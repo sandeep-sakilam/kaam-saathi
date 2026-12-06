@@ -11,6 +11,7 @@ import json
 import logging
 from typing import Any, Protocol
 
+from kaam_saathi.gemini.client import VertexTarget, make_client
 from kaam_saathi.knowledge.glossary import canonical_terms
 from kaam_saathi.knowledge.text import detect_language, find_codes, language_name
 
@@ -39,10 +40,8 @@ class TextModel(Protocol):
 class GeminiText:
     is_mock = False
 
-    def __init__(self, api_key: str, model: str) -> None:
-        from google import genai
-
-        self.client = genai.Client(api_key=api_key)
+    def __init__(self, api_key: str, model: str, vertex: VertexTarget | None = None) -> None:
+        self.client = make_client(api_key, vertex)
         self.name = model
         self.calls = 0
 

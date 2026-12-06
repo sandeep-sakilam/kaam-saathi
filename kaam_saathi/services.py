@@ -58,6 +58,7 @@ class Services:
                 voice=s.gemini_live_voice,
                 tool_behavior=s.live_tool_behavior,
                 language_code=s.live_language_code,
+                vertex=s.gemini_live_vertex,
             )
         return self.mock_live()
 
@@ -110,6 +111,7 @@ class Services:
             "gemini": {
                 "status": "configured" if s.gemini_key_set else "key not set",
                 "mode": s.mode,
+                "backend": "vertex-ai" if s.gemini_vertex else "api-key",
             },
             "live": {
                 "adapter": "gemini-live" if s.gemini_key_set else "mock-live",
@@ -175,9 +177,14 @@ def build_services(settings: Settings, db: Database) -> Services:
     text: TextModel
     embedder: Embedder | None
     if settings.gemini_key_set:
-        text = GeminiText(settings.gemini_api_key, settings.gemini_text_model)
+        text = GeminiText(
+            settings.gemini_api_key, settings.gemini_text_model, settings.gemini_vertex
+        )
         embedder = GeminiEmbedder(
-            settings.gemini_api_key, settings.gemini_embedding_model, settings.embedding_dim
+            settings.gemini_api_key,
+            settings.gemini_embedding_model,
+            settings.embedding_dim,
+            settings.gemini_vertex,
         )
         dense_threshold = settings.dense_threshold
     else:
