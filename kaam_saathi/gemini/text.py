@@ -56,7 +56,7 @@ class GeminiText:
                 )
             except Exception as exc:
                 status = getattr(exc, "code", None)
-                if attempt == 2 or status in (400, 401, 403):
+                if attempt == 2 or status in (400, 401, 402, 403, 404):
                     raise
                 log.warning("gemini text call failed (%s); retrying in %.1fs", exc, delay)
                 await asyncio.sleep(delay)

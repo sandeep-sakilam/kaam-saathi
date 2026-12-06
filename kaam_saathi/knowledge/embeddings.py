@@ -20,6 +20,22 @@ from kaam_saathi.knowledge.text import normalise, tokenize
 log = logging.getLogger(__name__)
 
 
+class EmbeddingUnavailable(RuntimeError):
+    """Embeddings are paused after a permanent error; callers fall back to lexical search."""
+
+
+# HTTP codes that a retry cannot fix: bad request, key, billing (402: no credits), model.
+PERMANENT_CODES = {400, 401, 402, 403, 404}
+
+
+def is_permanent(exc: Exception) -> bool:
+    code = getattr(exc, "code", None)
+    if code in PERMANENT_CODES:
+        return True
+    text = str(exc).lower()
+    return "credits are depleted" in text or ("billing" in text and "disabled" in text)
+
+
 class Embedder(Protocol):
     name: str
     dim: int
@@ -81,6 +97,7 @@ class GeminiEmbedder:
     """Gemini embeddings through `google-genai`, batched, with retries and backoff."""
 
     BATCH = 50
+    COOLDOWN_S = 300
 
     def __init__(self, api_key: str, model: str, dim: int = 768) -> None:
         from google import genai
@@ -92,6 +109,10 @@ class GeminiEmbedder:
         self.uses_task_type = model.startswith(("gemini-embedding-001", "text-embedding"))
         self.calls = 0
         self._query_cache: dict[str, np.ndarray] = {}  # repeated queries cost no request
+        # After a permanent error (no credits, bad key, unknown model) make no calls for a while,
+        # so every search does not wait for a request that cannot succeed.
+        self._down_until = 0.0
+        self._down_reason = ""
 
     def _embed(self, texts: list[str], task_type: str | None) -> np.ndarray:
         from google.genai import types
@@ -100,6 +121,8 @@ class GeminiEmbedder:
         if self.uses_task_type and task_type:
             config.task_type = task_type
         contents = [types.Content(parts=[types.Part.from_text(text=t)]) for t in texts]
+        if time.monotonic() < self._down_until:
+            raise EmbeddingUnavailable(self._down_reason)
         delay = 1.0
         for attempt in range(4):
             try:
@@ -112,6 +135,11 @@ class GeminiEmbedder:
                 vectors = [e.values or [] for e in resp.embeddings or []]
                 return _normalise_rows(np.asarray(vectors, dtype=np.float32))
             except Exception as exc:  # retry transient errors, re-raise the last one
+                if is_permanent(exc):
+                    self._down_until = time.monotonic() + self.COOLDOWN_S
+                    self._down_reason = str(exc)[:200]
+                    log.warning("embedding unavailable for %ds: %s", self.COOLDOWN_S, exc)
+                    raise
                 if attempt == 3:
                     raise
                 log.warning("embedding call failed (%s), retrying in %.1fs", exc, delay)
